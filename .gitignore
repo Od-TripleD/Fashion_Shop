@@ -5,5 +5,4 @@ nbbuild/
 nbdist/
 nbproject/private/
 *.class
-*.jar
 *.war
