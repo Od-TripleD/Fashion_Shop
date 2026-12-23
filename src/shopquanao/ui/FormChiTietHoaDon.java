@@ -27,9 +27,9 @@ import shopquanao.util.DBConnect;
  * @author TripleD
  */
 public class FormChiTietHoaDon extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger =
-            java.util.logging.Logger.getLogger(FormChiTietHoaDon.class.getName());
+
+    private static final java.util.logging.Logger logger = java.util.logging.Logger
+            .getLogger(FormChiTietHoaDon.class.getName());
     private static final DecimalFormat MONEY_FMT;
     static {
         DecimalFormatSymbols sym = new DecimalFormatSymbols(Locale.of("vi", "VN"));
@@ -41,8 +41,8 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
     private final JLabel lblDonGiaVal;
     private final JLabel lblThanhTienVal;
 
-    private final List<Object[]> dsHoaDon = new ArrayList<>();   // [maHD, hoTen, ngayLap, trangThai, tongTien]
-    private final List<Object[]> dsSanPham = new ArrayList<>();  // [maSP, tenSP, size, mauSac, giaBan, soLuongTon]
+    private final List<Object[]> dsHoaDon = new ArrayList<>(); // [maHD, hoTen, ngayLap, trangThai, tongTien]
+    private final List<Object[]> dsSanPham = new ArrayList<>(); // [maSP, tenSP, size, mauSac, giaBan, soLuongTon]
     private List<ChiTietRow> displayedRows = new ArrayList<>();
 
     private Integer currentMaHD = null;
@@ -97,16 +97,41 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
 
         // Tự tính lại Thành tiền khi gõ số lượng
         txtSoLuong.getDocument().addDocumentListener(new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e) { capNhatThanhTien(); }
-            @Override public void removeUpdate(DocumentEvent e) { capNhatThanhTien(); }
-            @Override public void changedUpdate(DocumentEvent e) { capNhatThanhTien(); }
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                capNhatThanhTien();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                capNhatThanhTien();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                capNhatThanhTien();
+            }
         });
 
         // Tìm kiếm ngay khi gõ từ khóa
         txtTimKiem.getDocument().addDocumentListener(new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e) { if (!isLoading) taiBangChiTiet(); }
-            @Override public void removeUpdate(DocumentEvent e) { if (!isLoading) taiBangChiTiet(); }
-            @Override public void changedUpdate(DocumentEvent e) { if (!isLoading) taiBangChiTiet(); }
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                if (!isLoading)
+                    taiBangChiTiet();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                if (!isLoading)
+                    taiBangChiTiet();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                if (!isLoading)
+                    taiBangChiTiet();
+            }
         });
     }
 
@@ -117,16 +142,16 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
             dsHoaDon.clear();
             DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
             String sql = """
-                SELECT h.MaHD, k.HoTen, h.NgayLap, h.TrangThai, h.TongTien
-                FROM HoaDon h
-                JOIN KhachHang k ON h.MaKH = k.MaKH
-                ORDER BY h.MaHD DESC
-                """;
+                    SELECT h.MaHD, k.HoTen, h.NgayLap, h.TrangThai, h.TongTien
+                    FROM HoaDon h
+                    JOIN KhachHang k ON h.MaKH = k.MaKH
+                    ORDER BY h.MaHD DESC
+                    """;
 
             int selectIdx = -1;
             try (Connection conn = DBConnect.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
+                    PreparedStatement ps = conn.prepareStatement(sql);
+                    ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     int maHD = rs.getInt("MaHD");
                     String hoTen = rs.getString("HoTen");
@@ -134,7 +159,7 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
                     String trangThai = rs.getString("TrangThai");
                     long tongTien = rs.getLong("TongTien");
 
-                    dsHoaDon.add(new Object[]{maHD, hoTen, ngayLap, trangThai, tongTien});
+                    dsHoaDon.add(new Object[] { maHD, hoTen, ngayLap, trangThai, tongTien });
                     model.addElement("HD" + maHD + " — " + hoTen + " (" + trangThai + ")");
                     if (keepMaHD != null && maHD == keepMaHD) {
                         selectIdx = dsHoaDon.size() - 1;
@@ -159,15 +184,15 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
             dsSanPham.clear();
             DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
             String sql = """
-                SELECT MaSP, TenSP, Size, MauSac, GiaBan, SoLuongTon
-                FROM SanPham
-                ORDER BY TenSP ASC
-                """;
+                    SELECT MaSP, TenSP, Size, MauSac, GiaBan, SoLuongTon
+                    FROM SanPham
+                    ORDER BY TenSP ASC
+                    """;
 
             int selectIdx = -1;
             try (Connection conn = DBConnect.getConnection();
-                 PreparedStatement ps = conn.prepareStatement(sql);
-                 ResultSet rs = ps.executeQuery()) {
+                    PreparedStatement ps = conn.prepareStatement(sql);
+                    ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     int maSP = rs.getInt("MaSP");
                     String tenSP = rs.getString("TenSP");
@@ -176,7 +201,7 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
                     long giaBan = rs.getLong("GiaBan");
                     int ton = rs.getInt("SoLuongTon");
 
-                    dsSanPham.add(new Object[]{maSP, tenSP, size, mauSac, giaBan, ton});
+                    dsSanPham.add(new Object[] { maSP, tenSP, size, mauSac, giaBan, ton });
                     model.addElement(tenSP + " • " + size + " • " + mauSac + " (tồn: " + ton + ")");
                     if (keepMaSP != null && maSP == keepMaSP) {
                         selectIdx = dsSanPham.size() - 1;
@@ -243,12 +268,12 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
                 long thanhTien = r.getThanhTien();
                 tongSL += r.soLuong;
                 tongTien += thanhTien;
-                model.addRow(new Object[]{
-                    "#" + r.maCT,
-                    r.tenSP + " (" + r.size + " • " + r.mauSac + ")",
-                    r.soLuong,
-                    formatMoney(r.donGia),
-                    formatMoney(thanhTien)
+                model.addRow(new Object[] {
+                        "#" + r.maCT,
+                        r.tenSP + " (" + r.size + " • " + r.mauSac + ")",
+                        r.soLuong,
+                        formatMoney(r.donGia),
+                        formatMoney(thanhTien)
                 });
             }
 
@@ -535,7 +560,8 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
      * regenerated by the Form Editor.
      */
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    // <editor-fold defaultstate="collapsed" desc="Generated
+    // Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlHeader = new javax.swing.JPanel();
@@ -585,13 +611,11 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
         javax.swing.GroupLayout pnlLogoLayout = new javax.swing.GroupLayout(pnlLogo);
         pnlLogo.setLayout(pnlLogoLayout);
         pnlLogoLayout.setHorizontalGroup(
-            pnlLogoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 48, Short.MAX_VALUE)
-        );
+                pnlLogoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGap(0, 48, Short.MAX_VALUE));
         pnlLogoLayout.setVerticalGroup(
-            pnlLogoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 47, Short.MAX_VALUE)
-        );
+                pnlLogoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGap(0, 47, Short.MAX_VALUE));
 
         lblTrangThai.setBackground(new java.awt.Color(254, 243, 199));
         lblTrangThai.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
@@ -605,41 +629,49 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
 
         cboHoaDon.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
         cboHoaDon.setForeground(new java.awt.Color(15, 23, 42));
-        cboHoaDon.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cboHoaDon.setModel(
+                new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
         pnlHeader.setLayout(pnlHeaderLayout);
         pnlHeaderLayout.setHorizontalGroup(
-            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlHeaderLayout.createSequentialGroup()
-                .addGap(279, 279, 279)
-                .addComponent(lblThongTinPhu)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(pnlHeaderLayout.createSequentialGroup()
-                .addGap(81, 81, 81)
-                .addComponent(pnlLogo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(jLabel1)
-                .addGap(50, 50, 50)
-                .addComponent(lblTrangThai)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 502, Short.MAX_VALUE)
-                .addComponent(cboHoaDon, javax.swing.GroupLayout.PREFERRED_SIZE, 287, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(51, 51, 51))
-        );
+                pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(pnlHeaderLayout.createSequentialGroup()
+                                .addGap(279, 279, 279)
+                                .addComponent(lblThongTinPhu)
+                                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGroup(pnlHeaderLayout.createSequentialGroup()
+                                .addGap(81, 81, 81)
+                                .addComponent(pnlLogo, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                        javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(jLabel1)
+                                .addGap(50, 50, 50)
+                                .addComponent(lblTrangThai)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 502,
+                                        Short.MAX_VALUE)
+                                .addComponent(cboHoaDon, javax.swing.GroupLayout.PREFERRED_SIZE, 287,
+                                        javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(51, 51, 51)));
         pnlHeaderLayout.setVerticalGroup(
-            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlHeaderLayout.createSequentialGroup()
-                .addContainerGap(17, Short.MAX_VALUE)
-                .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jLabel1)
-                        .addComponent(lblTrangThai)
-                        .addComponent(cboHoaDon, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(pnlLogo, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblThongTinPhu)
-                .addGap(14, 14, 14))
-        );
+                pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlHeaderLayout.createSequentialGroup()
+                                .addContainerGap(17, Short.MAX_VALUE)
+                                .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING,
+                                                pnlHeaderLayout
+                                                        .createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                                        .addComponent(jLabel1)
+                                                        .addComponent(lblTrangThai)
+                                                        .addComponent(cboHoaDon, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addComponent(pnlLogo, javax.swing.GroupLayout.Alignment.TRAILING,
+                                                javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                javax.swing.GroupLayout.DEFAULT_SIZE,
+                                                javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(lblThongTinPhu)
+                                .addGap(14, 14, 14)));
 
         pnlLogo.getAccessibleContext().setAccessibleName("");
 
@@ -655,22 +687,21 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
 
         tblChiTiet.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         tblChiTiet.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
-            },
-            new String [] {
-                "Mã CT", "Sản Phẩm", "Số lượng", "Đơn giá", "Thành tiền"
-            }
-        ) {
-            boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
+                new Object[][] {
+                        { null, null, null, null, null },
+                        { null, null, null, null, null },
+                        { null, null, null, null, null },
+                        { null, null, null, null, null }
+                },
+                new String[] {
+                        "Mã CT", "Sản Phẩm", "Số lượng", "Đơn giá", "Thành tiền"
+                }) {
+            boolean[] canEdit = new boolean[] {
+                    false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
+                return canEdit[columnIndex];
             }
         });
         tblChiTiet.setRowHeight(42);
@@ -697,46 +728,49 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap(17, Short.MAX_VALUE)
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 681, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(77, 77, 77)
-                        .addComponent(lblListTitle)
-                        .addGap(18, 18, 18)
-                        .addComponent(lblSoDong)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(txtTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, 258, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(35, 35, 35))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addGap(0, 0, Short.MAX_VALUE)
-                .addComponent(lblTongSoLuong)
-                .addGap(30, 30, 30)
-                .addComponent(lblCapTong)
-                .addGap(110, 110, 110)
-                .addComponent(lblTongTien)
-                .addGap(81, 81, 81))
-        );
+                jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                        .addGroup(jPanel1Layout.createSequentialGroup()
+                                                .addContainerGap(17, Short.MAX_VALUE)
+                                                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 681,
+                                                        javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGroup(jPanel1Layout.createSequentialGroup()
+                                                .addGap(77, 77, 77)
+                                                .addComponent(lblListTitle)
+                                                .addGap(18, 18, 18)
+                                                .addComponent(lblSoDong)
+                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED,
+                                                        javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                .addComponent(txtTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, 258,
+                                                        javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                .addGap(35, 35, 35))
+                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                                .addGap(0, 0, Short.MAX_VALUE)
+                                .addComponent(lblTongSoLuong)
+                                .addGap(30, 30, 30)
+                                .addComponent(lblCapTong)
+                                .addGap(110, 110, 110)
+                                .addComponent(lblTongTien)
+                                .addGap(81, 81, 81)));
         jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblListTitle)
-                    .addComponent(lblSoDong)
-                    .addComponent(txtTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(28, 28, 28)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 440, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(31, 31, 31)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblTongSoLuong)
-                    .addComponent(lblCapTong)
-                    .addComponent(lblTongTien))
-                .addContainerGap(21, Short.MAX_VALUE))
-        );
+                jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addContainerGap()
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(lblListTitle)
+                                        .addComponent(lblSoDong)
+                                        .addComponent(txtTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, 36,
+                                                javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(28, 28, 28)
+                                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 440,
+                                        javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(31, 31, 31)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(lblTongSoLuong)
+                                        .addComponent(lblCapTong)
+                                        .addComponent(lblTongTien))
+                                .addContainerGap(21, Short.MAX_VALUE)));
 
         pnlEditorCard.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -750,7 +784,8 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
 
         cboSanPham.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         cboSanPham.setForeground(new java.awt.Color(15, 23, 42));
-        cboSanPham.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cboSanPham.setModel(
+                new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
         lblStockCap.setForeground(new java.awt.Color(71, 85, 105));
         lblStockCap.setText("Tồn kho hiện tại:");
@@ -803,155 +838,193 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
         jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 209, Short.MAX_VALUE)
-        );
+                jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGap(0, 209, Short.MAX_VALUE));
         jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 67, Short.MAX_VALUE)
-        );
+                jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGap(0, 67, Short.MAX_VALUE));
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 197, Short.MAX_VALUE)
-        );
+                jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGap(0, 197, Short.MAX_VALUE));
         jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 65, Short.MAX_VALUE)
-        );
+                jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGap(0, 65, Short.MAX_VALUE));
 
         javax.swing.GroupLayout pnlEditorCardLayout = new javax.swing.GroupLayout(pnlEditorCard);
         pnlEditorCard.setLayout(pnlEditorCardLayout);
         pnlEditorCardLayout.setHorizontalGroup(
-            pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlEditorCardLayout.createSequentialGroup()
-                .addComponent(jLabel3)
-                .addGap(0, 0, Short.MAX_VALUE))
-            .addGroup(pnlEditorCardLayout.createSequentialGroup()
-                .addGroup(pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(pnlEditorCardLayout.createSequentialGroup()
-                        .addGap(88, 88, 88)
-                        .addComponent(lblEditorTitle))
-                    .addGroup(pnlEditorCardLayout.createSequentialGroup()
-                        .addGap(61, 61, 61)
-                        .addComponent(jLabel2))
-                    .addGroup(pnlEditorCardLayout.createSequentialGroup()
-                        .addGap(24, 24, 24)
-                        .addComponent(btnTru1, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(txtSoLuong, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(btnCong, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(pnlEditorCardLayout.createSequentialGroup()
-                        .addGap(60, 60, 60)
-                        .addGroup(pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(btnThem, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnLamMoi, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(47, 47, 47)
-                        .addGroup(pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(btnXoa, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnSua, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(pnlEditorCardLayout.createSequentialGroup()
-                        .addGap(37, 37, 37)
-                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(40, 40, 40)
-                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                        .addComponent(pgbTonKho, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 465, Short.MAX_VALUE)
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, pnlEditorCardLayout.createSequentialGroup()
-                            .addComponent(lblStockCap)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(lblTonKho))
-                        .addComponent(cboSanPham, javax.swing.GroupLayout.Alignment.LEADING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
+                pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(pnlEditorCardLayout.createSequentialGroup()
+                                .addComponent(jLabel3)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                        .addGroup(pnlEditorCardLayout.createSequentialGroup()
+                                .addGroup(pnlEditorCardLayout
+                                        .createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addGroup(pnlEditorCardLayout.createSequentialGroup()
+                                                .addGap(88, 88, 88)
+                                                .addComponent(lblEditorTitle))
+                                        .addGroup(pnlEditorCardLayout.createSequentialGroup()
+                                                .addGap(61, 61, 61)
+                                                .addComponent(jLabel2))
+                                        .addGroup(pnlEditorCardLayout.createSequentialGroup()
+                                                .addGap(24, 24, 24)
+                                                .addComponent(btnTru1, javax.swing.GroupLayout.PREFERRED_SIZE, 44,
+                                                        javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addGap(18, 18, 18)
+                                                .addComponent(txtSoLuong, javax.swing.GroupLayout.PREFERRED_SIZE, 300,
+                                                        javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addGap(18, 18, 18)
+                                                .addComponent(btnCong, javax.swing.GroupLayout.PREFERRED_SIZE, 44,
+                                                        javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGroup(pnlEditorCardLayout.createSequentialGroup()
+                                                .addGap(60, 60, 60)
+                                                .addGroup(pnlEditorCardLayout
+                                                        .createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                                        .addComponent(btnThem, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                        .addComponent(btnLamMoi, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                150, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                                .addGap(47, 47, 47)
+                                                .addGroup(pnlEditorCardLayout
+                                                        .createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                        .addComponent(btnXoa, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                        .addComponent(btnSua, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                150, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                        .addGroup(pnlEditorCardLayout.createSequentialGroup()
+                                                .addGap(37, 37, 37)
+                                                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                        javax.swing.GroupLayout.DEFAULT_SIZE,
+                                                        javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addGap(40, 40, 40)
+                                                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                        javax.swing.GroupLayout.DEFAULT_SIZE,
+                                                        javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGroup(pnlEditorCardLayout
+                                                .createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                                .addComponent(pgbTonKho, javax.swing.GroupLayout.Alignment.LEADING,
+                                                        javax.swing.GroupLayout.DEFAULT_SIZE, 465, Short.MAX_VALUE)
+                                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, pnlEditorCardLayout
+                                                        .createSequentialGroup()
+                                                        .addComponent(lblStockCap)
+                                                        .addPreferredGap(
+                                                                javax.swing.LayoutStyle.ComponentPlacement.RELATED,
+                                                                javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                        .addComponent(lblTonKho))
+                                                .addComponent(cboSanPham, javax.swing.GroupLayout.Alignment.LEADING, 0,
+                                                        javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)));
         pnlEditorCardLayout.setVerticalGroup(
-            pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlEditorCardLayout.createSequentialGroup()
-                .addGap(38, 38, 38)
-                .addComponent(lblEditorTitle)
-                .addGap(42, 42, 42)
-                .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(cboSanPham, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(36, 36, 36)
-                .addGroup(pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblStockCap)
-                    .addComponent(lblTonKho))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(pgbTonKho, javax.swing.GroupLayout.PREFERRED_SIZE, 12, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(37, 37, 37)
-                .addComponent(jLabel3)
-                .addGap(29, 29, 29)
-                .addGroup(pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtSoLuong, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnCong, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnTru1, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(pnlEditorCardLayout.createSequentialGroup()
-                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addGroup(pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnThem, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnSua, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnXoa, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnLamMoi, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
+                pnlEditorCardLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(pnlEditorCardLayout.createSequentialGroup()
+                                .addGap(38, 38, 38)
+                                .addComponent(lblEditorTitle)
+                                .addGap(42, 42, 42)
+                                .addComponent(jLabel2)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(cboSanPham, javax.swing.GroupLayout.PREFERRED_SIZE, 40,
+                                        javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(36, 36, 36)
+                                .addGroup(pnlEditorCardLayout
+                                        .createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(lblStockCap)
+                                        .addComponent(lblTonKho))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(pgbTonKho, javax.swing.GroupLayout.PREFERRED_SIZE, 12,
+                                        javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(37, 37, 37)
+                                .addComponent(jLabel3)
+                                .addGap(29, 29, 29)
+                                .addGroup(pnlEditorCardLayout
+                                        .createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(txtSoLuong, javax.swing.GroupLayout.DEFAULT_SIZE,
+                                                javax.swing.GroupLayout.DEFAULT_SIZE,
+                                                javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(btnCong, javax.swing.GroupLayout.PREFERRED_SIZE, 42,
+                                                javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(btnTru1, javax.swing.GroupLayout.PREFERRED_SIZE, 42,
+                                                javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
+                                .addGroup(pnlEditorCardLayout
+                                        .createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addGroup(pnlEditorCardLayout.createSequentialGroup()
+                                                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                        javax.swing.GroupLayout.DEFAULT_SIZE,
+                                                        javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addGap(18, 18, 18)
+                                                .addGroup(pnlEditorCardLayout
+                                                        .createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                                        .addComponent(btnThem, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                        .addComponent(btnSua, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                44, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                                .addGap(18, 18, 18)
+                                                .addGroup(pnlEditorCardLayout
+                                                        .createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                                        .addComponent(btnXoa, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                        .addComponent(btnLamMoi, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                                44, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                javax.swing.GroupLayout.DEFAULT_SIZE,
+                                                javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)));
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(pnlEditorCard, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(22, 22, 22))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(28, Short.MAX_VALUE)
-                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(27, 27, 27))
-        );
+                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(layout.createSequentialGroup()
+                                .addContainerGap()
+                                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                        javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(pnlEditorCard, javax.swing.GroupLayout.DEFAULT_SIZE,
+                                        javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addGap(22, 22, 22))
+                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addContainerGap(28, Short.MAX_VALUE)
+                                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                        javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(27, 27, 27)));
         layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(27, 27, 27)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap(39, Short.MAX_VALUE))
-                    .addComponent(pnlEditorCard, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-        );
+                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(layout.createSequentialGroup()
+                                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                        javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(27, 27, 27)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addGroup(layout.createSequentialGroup()
+                                                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE,
+                                                        javax.swing.GroupLayout.DEFAULT_SIZE,
+                                                        javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                .addContainerGap(39, Short.MAX_VALUE))
+                                        .addComponent(pnlEditorCard, javax.swing.GroupLayout.DEFAULT_SIZE,
+                                                javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtTimKiemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTimKiemActionPerformed
+    private void txtTimKiemActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_txtTimKiemActionPerformed
         taiBangChiTiet();
-    }//GEN-LAST:event_txtTimKiemActionPerformed
+    }// GEN-LAST:event_txtTimKiemActionPerformed
 
-    private void btnCongActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCongActionPerformed
+    private void btnCongActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_btnCongActionPerformed
         int sl = parseSoLuongKhongBaoLoi();
         txtSoLuong.setText(String.valueOf(sl + 1));
-    }//GEN-LAST:event_btnCongActionPerformed
+    }// GEN-LAST:event_btnCongActionPerformed
 
-    private void btnTru1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTru1ActionPerformed
+    private void btnTru1ActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_btnTru1ActionPerformed
         int sl = parseSoLuongKhongBaoLoi();
         txtSoLuong.setText(String.valueOf(Math.max(1, sl - 1)));
-    }//GEN-LAST:event_btnTru1ActionPerformed
+    }// GEN-LAST:event_btnTru1ActionPerformed
 
-    private void btnXoaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXoaActionPerformed
+    private void btnXoaActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_btnXoaActionPerformed
         xuLyXoa();
-    }//GEN-LAST:event_btnXoaActionPerformed
+    }// GEN-LAST:event_btnXoaActionPerformed
 
     /**
      * @param args the command line arguments
@@ -996,4 +1069,4 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
     private javax.swing.JTextField txtTimKiem;
     // End of variables declaration//GEN-END:variables
 }
-// abc
+// abcd
