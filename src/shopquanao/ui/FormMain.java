@@ -170,7 +170,7 @@ public class FormMain extends JFrame {
         rowDanhMuc.add(taoTheChucNang(
                 "Khách hàng",
                 "Quản lý họ tên, số điện thoại, email và địa chỉ.",
-                NavIcon.Kind.USER, false, false, this::moFormKhachHang));
+                NavIcon.Kind.USER, true, false, this::moFormKhachHang));
         rowDanhMuc.add(taoTheChucNang(
                 "Sản phẩm",
                 "Quản lý biến thể size, màu sắc, giá bán và tồn kho.",
@@ -325,9 +325,16 @@ public class FormMain extends JFrame {
     }
 
     private void moFormKhachHang() {
-        // Khi TV2 (Thăng) push FormKhachHang.java xong, bỏ comment dòng dưới và xóa thông báo:
-        // moFormCon(new FormKhachHang());
-        JOptionPane.showMessageDialog(this, "Form Khách hàng đang được phát triển.");
+        try {
+            moFormCon(new FormKhachHang());
+        } catch (Throwable ex) {
+            setVisible(true);
+            logger.log(Level.SEVERE, "Không mở được FormKhachHang", ex);
+            JOptionPane.showMessageDialog(this,
+                    "Không mở được FormKhachHang: " + ex.getMessage(),
+                    "Lỗi mở form",
+                    JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void moFormSanPham() {
