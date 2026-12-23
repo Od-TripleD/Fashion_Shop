@@ -1068,4 +1068,4 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
     private javax.swing.JTextField txtSoLuong;
     private javax.swing.JTextField txtTimKiem;
     // End of variables declaration//GEN-END:variables
-}// ạdsilajdklsjakdjsakljsd
+}
