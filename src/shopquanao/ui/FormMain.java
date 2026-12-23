@@ -156,7 +156,7 @@ public class FormMain extends JFrame {
         rowBanHang.add(taoTheChucNang(
                 "Hóa đơn",
                 "Lập hóa đơn mới, lọc theo trạng thái / khoảng ngày và xem doanh thu.",
-                NavIcon.Kind.DOC, false, true, this::moFormHoaDon));
+                NavIcon.Kind.DOC, true, true, this::moFormHoaDon));
 
         JLabel sec2 = taoTieuDeNhom("Danh mục & Dữ liệu nền");
         JPanel rowDanhMuc = new JPanel(new GridLayout(1, 3, 16, 0));
@@ -351,9 +351,16 @@ public class FormMain extends JFrame {
     }
 
     private void moFormHoaDon() {
-        // Khi TV4 (Dũng) push FormHoaDon.java xong, bỏ comment dòng dưới và xóa thông báo:
-        // moFormCon(new FormHoaDon());
-        JOptionPane.showMessageDialog(this, "Form Hóa đơn đang được phát triển.");
+        try {
+            moFormCon(new FormHoaDon());
+        } catch (Throwable ex) {
+            setVisible(true);
+            logger.log(Level.SEVERE, "Không mở được FormHoaDon", ex);
+            JOptionPane.showMessageDialog(this,
+                    "Không mở được FormHoaDon: " + ex.getMessage(),
+                    "Lỗi mở form",
+                    JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void moFormChiTietHoaDon() {
