@@ -1,122 +1,289 @@
 package shopquanao.ui;
 
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.sql.SQLException;
 import java.util.List;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 import shopquanao.dao.LoaiSanPhamDAO;
 import shopquanao.model.LoaiSanPham;
 
-/**
- * FORM (UI): màn hình quản lý loại sản phẩm. Form KHÔNG viết SQL,
- * mọi thao tác dữ liệu đều đi qua LoaiSanPhamDAO.
- *
- * Luồng khi bấm nút "Thêm":
- * btnThem click -> them() -> docForm() (đọc ô nhập + validate -> Model)
- * -> dao.insert(Model) -> DB -> quay về them() -> thông báo -> lamMoi()
- * -> taiLai() -> dao.getAll() -> hienThiBang() vẽ lại JTable.
- */
 public class FormLoaiSanPham extends JFrame {
 
     private final LoaiSanPhamDAO dao = new LoaiSanPhamDAO();
-
-    // ----- Ô nhập -----
-    private final JTextField txtMaLoai = new JTextField(8);
-    private final JTextField txtTenLoai = new JTextField(25);
-    private final JTextField txtMoTa = new JTextField(25);
-    private final JTextField txtTimKiem = new JTextField(20);
-
-    // ----- Nút -----
-    private final JButton btnThem = new JButton("Thêm");
-    private final JButton btnSua = new JButton("Sửa");
-    private final JButton btnXoa = new JButton("Xóa");
-    private final JButton btnLamMoi = new JButton("Làm mới");
-    private final JButton btnTimKiem = new JButton("Tìm kiếm");
-
-    // ----- Bảng: ô không cho sửa trực tiếp trên bảng -----
-    private final DefaultTableModel tableModel =
-            new DefaultTableModel(new String[]{"Mã", "Tên loại", "Mô tả"}, 0) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
-        }
-    };
-    private final JTable table = new JTable(tableModel);
+    private DefaultTableModel tableModel;
 
     public FormLoaiSanPham() {
-        super("Quản lý loại sản phẩm");
-        // Dùng DISPOSE_ON_CLOSE, KHÔNG dùng EXIT_ON_CLOSE (đóng 1 form sẽ tắt cả app)
-        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        initUI();
+        initComponents();
+        trangTri();
+        tableModel = (DefaultTableModel) table.getModel();
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         initEvents();
-        taiLai(); // mở form là hiện sẵn danh sách
-        setSize(720, 480);
+        taiLai();
+        setSize(1050, 640);
         setLocationRelativeTo(null);
     }
 
-    // =================== DỰNG GIAO DIỆN ===================
-    private void initUI() {
-        txtMaLoai.setEditable(false); // mã tự tăng, không cho nhập
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
 
-        JPanel pnlInput = new JPanel(new GridBagLayout());
-        pnlInput.setBorder(BorderFactory.createTitledBorder("Thông tin loại sản phẩm"));
-        addRow(pnlInput, 0, "Mã loại:", txtMaLoai);
-        addRow(pnlInput, 1, "Tên loại:", txtTenLoai);
-        addRow(pnlInput, 2, "Mô tả:", txtMoTa);
+        pnlNen = new javax.swing.JPanel();
+        pnlHeader = new javax.swing.JPanel();
+        lblTieuDe = new javax.swing.JLabel();
+        pnlThongTin = new javax.swing.JPanel();
+        lblMaLoai = new javax.swing.JLabel();
+        txtMaLoai = new javax.swing.JTextField();
+        lblTenLoai = new javax.swing.JLabel();
+        txtTenLoai = new javax.swing.JTextField();
+        lblMoTa = new javax.swing.JLabel();
+        spMoTa = new javax.swing.JScrollPane();
+        txtMoTa = new javax.swing.JTextArea();
+        btnThem = new javax.swing.JButton();
+        btnSua = new javax.swing.JButton();
+        btnXoa = new javax.swing.JButton();
+        btnLamMoi = new javax.swing.JButton();
+        pnlTimKiem = new javax.swing.JPanel();
+        lblTimKiem = new javax.swing.JLabel();
+        txtTimKiem = new javax.swing.JTextField();
+        btnTimKiem = new javax.swing.JButton();
+        lblTongSo = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        table = new javax.swing.JTable();
 
-        JPanel pnlButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        pnlButtons.add(btnThem);
-        pnlButtons.add(btnSua);
-        pnlButtons.add(btnXoa);
-        pnlButtons.add(btnLamMoi);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Quản lý loại sản phẩm");
+        lblTieuDe.setText("QUẢN LÝ LOẠI SẢN PHẨM");
+        lblTieuDe.setForeground(new java.awt.Color(255, 255, 255));
+        lblTieuDe.setFont(new java.awt.Font("Segoe UI", 1, 22));
+        pnlHeader.setBackground(new java.awt.Color(30, 58, 95));
+        javax.swing.GroupLayout l_pnlHeader = new javax.swing.GroupLayout(pnlHeader);
+        pnlHeader.setLayout(l_pnlHeader);
+        l_pnlHeader.setHorizontalGroup(l_pnlHeader.createSequentialGroup()
+            .addGap(24)
+            .addComponent(lblTieuDe, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(24));
+        l_pnlHeader.setVerticalGroup(l_pnlHeader.createSequentialGroup()
+            .addGap(20)
+            .addComponent(lblTieuDe, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(20));
+        lblMaLoai.setText("Mã loại");
+        lblMaLoai.setForeground(new java.awt.Color(71, 85, 105));
+        lblMaLoai.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        txtMaLoai.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        txtMaLoai.setEditable(false);
+        lblTenLoai.setText("Tên loại");
+        lblTenLoai.setForeground(new java.awt.Color(71, 85, 105));
+        lblTenLoai.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        txtTenLoai.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        lblMoTa.setText("Mô tả");
+        lblMoTa.setForeground(new java.awt.Color(71, 85, 105));
+        lblMoTa.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        txtMoTa.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        txtMoTa.setLineWrap(true);
+        txtMoTa.setWrapStyleWord(true);
+        spMoTa.setViewportView(txtMoTa);
+        btnThem.setText("Thêm");
+        btnThem.setBackground(new java.awt.Color(30, 132, 73));
+        btnThem.setForeground(new java.awt.Color(255, 255, 255));
+        btnThem.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        btnSua.setText("Sửa");
+        btnSua.setBackground(new java.awt.Color(29, 111, 216));
+        btnSua.setForeground(new java.awt.Color(255, 255, 255));
+        btnSua.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        btnXoa.setText("Xóa");
+        btnXoa.setBackground(new java.awt.Color(220, 53, 69));
+        btnXoa.setForeground(new java.awt.Color(255, 255, 255));
+        btnXoa.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        btnLamMoi.setText("Làm mới");
+        btnLamMoi.setBackground(new java.awt.Color(108, 117, 125));
+        btnLamMoi.setForeground(new java.awt.Color(255, 255, 255));
+        btnLamMoi.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        pnlThongTin.setBackground(new java.awt.Color(255, 255, 255));
+        javax.swing.GroupLayout l_pnlThongTin = new javax.swing.GroupLayout(pnlThongTin);
+        pnlThongTin.setLayout(l_pnlThongTin);
+        l_pnlThongTin.setHorizontalGroup(l_pnlThongTin.createSequentialGroup()
+            .addGap(18)
+            .addGroup(l_pnlThongTin.createParallelGroup()
+            .addComponent(lblMaLoai, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(txtMaLoai, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lblTenLoai, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(txtTenLoai, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lblMoTa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(spMoTa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(l_pnlThongTin.createSequentialGroup()
+            .addComponent(btnThem, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(10)
+            .addComponent(btnSua, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGroup(l_pnlThongTin.createSequentialGroup()
+            .addComponent(btnXoa, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(10)
+            .addComponent(btnLamMoi, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE)))
+            .addGap(18));
+        l_pnlThongTin.setVerticalGroup(l_pnlThongTin.createSequentialGroup()
+            .addGap(18)
+            .addGroup(l_pnlThongTin.createSequentialGroup()
+            .addComponent(lblMaLoai, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(6)
+            .addComponent(txtMaLoai, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(14)
+            .addComponent(lblTenLoai, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(6)
+            .addComponent(txtTenLoai, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(14)
+            .addComponent(lblMoTa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(6)
+            .addComponent(spMoTa, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(22)
+            .addGroup(l_pnlThongTin.createParallelGroup()
+            .addComponent(btnThem, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(btnSua, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(10)
+            .addGroup(l_pnlThongTin.createParallelGroup()
+            .addComponent(btnXoa, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(btnLamMoi, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)))
+            .addGap(18));
+        lblTimKiem.setText("Tìm tên loại");
+        lblTimKiem.setForeground(new java.awt.Color(71, 85, 105));
+        lblTimKiem.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        txtTimKiem.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        btnTimKiem.setText("Tìm kiếm");
+        btnTimKiem.setBackground(new java.awt.Color(30, 58, 95));
+        btnTimKiem.setForeground(new java.awt.Color(255, 255, 255));
+        btnTimKiem.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        pnlTimKiem.setBackground(new java.awt.Color(255, 255, 255));
+        javax.swing.GroupLayout l_pnlTimKiem = new javax.swing.GroupLayout(pnlTimKiem);
+        pnlTimKiem.setLayout(l_pnlTimKiem);
+        l_pnlTimKiem.setHorizontalGroup(l_pnlTimKiem.createSequentialGroup()
+            .addGap(18)
+            .addComponent(lblTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(12)
+            .addComponent(txtTimKiem, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGap(12)
+            .addComponent(btnTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(18));
+        l_pnlTimKiem.setVerticalGroup(l_pnlTimKiem.createSequentialGroup()
+            .addGap(16)
+            .addGroup(l_pnlTimKiem.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+            .addComponent(lblTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(txtTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(btnTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGap(16));
+        lblTongSo.setText("Tổng số: 0 loại");
+        lblTongSo.setBackground(new java.awt.Color(219, 234, 254));
+        lblTongSo.setOpaque(true);
+        lblTongSo.setForeground(new java.awt.Color(30, 64, 175));
+        lblTongSo.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        table.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        table.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {}, new String [] {"Mã", "Tên loại", "Mô tả"}
+        ) {
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
+        jScrollPane1.setViewportView(table);
+        pnlNen.setBackground(new java.awt.Color(241, 244, 249));
+        javax.swing.GroupLayout l_pnlNen = new javax.swing.GroupLayout(pnlNen);
+        pnlNen.setLayout(l_pnlNen);
+        l_pnlNen.setHorizontalGroup(l_pnlNen.createParallelGroup()
+            .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(l_pnlNen.createSequentialGroup()
+            .addGap(18)
+            .addComponent(pnlThongTin, javax.swing.GroupLayout.PREFERRED_SIZE, 320, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(18)
+            .addGroup(l_pnlNen.createParallelGroup()
+            .addComponent(pnlTimKiem, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lblTongSo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGap(18)));
+        l_pnlNen.setVerticalGroup(l_pnlNen.createSequentialGroup()
+            .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(18)
+            .addGroup(l_pnlNen.createParallelGroup()
+            .addComponent(pnlThongTin, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(l_pnlNen.createSequentialGroup()
+            .addComponent(pnlTimKiem, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(14)
+            .addComponent(lblTongSo, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGap(10)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+            .addGap(18));
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(layout.createParallelGroup().addComponent(pnlNen, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE));
+        layout.setVerticalGroup(layout.createParallelGroup().addComponent(pnlNen, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE));
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
 
-        JPanel pnlTop = new JPanel(new BorderLayout());
-        pnlTop.add(pnlInput, BorderLayout.CENTER);
-        pnlTop.add(pnlButtons, BorderLayout.SOUTH);
+    // Vẽ nút bo góc. Muốn tròn nhiều hơn thì tăng số BO_GOC
+    private static final int BO_GOC = 12;
 
-        JPanel pnlSearch = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        pnlSearch.add(new JLabel("Tên loại:"));
-        pnlSearch.add(txtTimKiem);
-        pnlSearch.add(btnTimKiem);
-
-        JPanel pnlCenter = new JPanel(new BorderLayout());
-        pnlCenter.add(pnlSearch, BorderLayout.NORTH);
-        pnlCenter.add(new JScrollPane(table), BorderLayout.CENTER);
-
-        setLayout(new BorderLayout());
-        add(pnlTop, BorderLayout.NORTH);
-        add(pnlCenter, BorderLayout.CENTER);
+    private void boTron(javax.swing.JButton button) {
+        button.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
+            @Override
+            public void paint(java.awt.Graphics g, javax.swing.JComponent c) {
+                javax.swing.ButtonModel m = ((javax.swing.JButton) c).getModel();
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                        java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+                java.awt.Color mau = c.getBackground();
+                g2.setColor(m.isPressed() ? mau.darker() : mau);
+                g2.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), BO_GOC, BO_GOC);
+                g2.dispose();
+                super.paint(g, c); // vẽ chữ lên trên
+            }
+        });
+        button.setOpaque(false);
+        button.setContentAreaFilled(false);
     }
 
-    // Thêm 1 dòng "nhãn + ô nhập" vào panel dùng GridBagLayout
-    private void addRow(JPanel p, int row, String label, JComponent field) {
-        GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(4, 6, 4, 6);
-        c.gridy = row;
-        c.gridx = 0;
-        c.anchor = GridBagConstraints.WEST;
-        p.add(new JLabel(label), c);
-        c.gridx = 1;
-        c.weightx = 1;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        p.add(field, c);
+    // =================== TRANG TRÍ (chỉnh màu, viền tại đây) ===================
+    private void trangTri() {
+        java.awt.Color vien = new java.awt.Color(215, 222, 232);
+        javax.swing.border.Border vienO = javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createLineBorder(vien),
+                javax.swing.BorderFactory.createEmptyBorder(4, 10, 4, 10));
+        for (javax.swing.JTextField t : new javax.swing.JTextField[]{txtMaLoai, txtTenLoai, txtTimKiem}) {
+            t.setBorder(vienO);
+        }
+        txtMaLoai.setBackground(new java.awt.Color(243, 244, 246));
+        txtMoTa.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        spMoTa.setBorder(javax.swing.BorderFactory.createLineBorder(vien));
+
+        for (javax.swing.JButton b : new javax.swing.JButton[]{btnThem, btnSua, btnXoa, btnLamMoi, btnTimKiem}) {
+            boTron(b);
+            b.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
+            b.setFocusPainted(false);
+            b.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        }
+
+        pnlThongTin.setBorder(javax.swing.BorderFactory.createLineBorder(vien));
+        pnlTimKiem.setBorder(javax.swing.BorderFactory.createLineBorder(vien));
+        pnlHeader.setBorder(javax.swing.BorderFactory.createMatteBorder(
+                0, 0, 4, 0, new java.awt.Color(56, 189, 248)));
+        lblTongSo.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 14, 4, 14));
+
+        table.setRowHeight(34);
+        table.setShowVerticalLines(false);
+        table.setGridColor(vien);
+        table.setSelectionBackground(new java.awt.Color(219, 234, 254));
+        table.setSelectionForeground(java.awt.Color.BLACK);
+        javax.swing.table.DefaultTableCellRenderer h = new javax.swing.table.DefaultTableCellRenderer();
+        h.setBackground(new java.awt.Color(248, 250, 252));
+        h.setForeground(new java.awt.Color(71, 85, 105));
+        h.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        h.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 8, 0, 8));
+        table.getTableHeader().setDefaultRenderer((t, value, sel, focus, row, col) -> {
+            h.getTableCellRendererComponent(t, value, false, false, row, col);
+            h.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+            h.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 8, 10, 8));
+            return h;
+        });
+        table.getColumnModel().getColumn(0).setMaxWidth(80);
+        jScrollPane1.getViewport().setBackground(java.awt.Color.WHITE);
+        jScrollPane1.setBorder(javax.swing.BorderFactory.createLineBorder(vien));
     }
 
     // =================== GẮN SỰ KIỆN ===================
@@ -227,6 +394,7 @@ public class FormLoaiSanPham extends JFrame {
     /** Vẽ danh sách lên JTable (xóa hết dòng cũ rồi thêm lại). */
     private void hienThiBang(List<LoaiSanPham> list) {
         tableModel.setRowCount(0);
+        lblTongSo.setText("Tổng số: " + list.size() + " loại");
         for (LoaiSanPham x : list) {
             tableModel.addRow(new Object[]{x.getMaLoai(), x.getTenLoai(), x.getMoTa()});
         }
@@ -298,4 +466,29 @@ public class FormLoaiSanPham extends JFrame {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new FormLoaiSanPham().setVisible(true));
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel pnlNen;
+    private javax.swing.JPanel pnlHeader;
+    private javax.swing.JLabel lblTieuDe;
+    private javax.swing.JPanel pnlThongTin;
+    private javax.swing.JLabel lblMaLoai;
+    private javax.swing.JTextField txtMaLoai;
+    private javax.swing.JLabel lblTenLoai;
+    private javax.swing.JTextField txtTenLoai;
+    private javax.swing.JLabel lblMoTa;
+    private javax.swing.JScrollPane spMoTa;
+    private javax.swing.JTextArea txtMoTa;
+    private javax.swing.JButton btnThem;
+    private javax.swing.JButton btnSua;
+    private javax.swing.JButton btnXoa;
+    private javax.swing.JButton btnLamMoi;
+    private javax.swing.JPanel pnlTimKiem;
+    private javax.swing.JLabel lblTimKiem;
+    private javax.swing.JTextField txtTimKiem;
+    private javax.swing.JButton btnTimKiem;
+    private javax.swing.JLabel lblTongSo;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable table;
+    // End of variables declaration//GEN-END:variables
 }

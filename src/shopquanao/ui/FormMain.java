@@ -166,7 +166,7 @@ public class FormMain extends JFrame {
         rowDanhMuc.add(taoTheChucNang(
                 "Loại sản phẩm",
                 "Quản lý nhóm áo, quần, váy đầm và phụ kiện.",
-                NavIcon.Kind.TAG, false, false, this::moFormLoaiSanPham));
+                NavIcon.Kind.TAG, true, false, this::moFormLoaiSanPham));
         rowDanhMuc.add(taoTheChucNang(
                 "Khách hàng",
                 "Quản lý họ tên, số điện thoại, email và địa chỉ.",
@@ -312,9 +312,16 @@ public class FormMain extends JFrame {
     }
 
     private void moFormLoaiSanPham() {
-        // Khi TV1 (Bi) sửa xong lỗi biên dịch FormLoaiSanPham.java, bỏ comment dòng dưới và đổi sanSang = true:
-        // moFormCon(new FormLoaiSanPham());
-        JOptionPane.showMessageDialog(this, "Form Loại sản phẩm đang được hoàn thiện / sửa lỗi.");
+        try {
+            moFormCon(new FormLoaiSanPham());
+        } catch (Throwable ex) {
+            setVisible(true);
+            logger.log(Level.SEVERE, "Không mở được FormLoaiSanPham", ex);
+            JOptionPane.showMessageDialog(this,
+                    "Không mở được FormLoaiSanPham: " + ex.getMessage(),
+                    "Lỗi mở form",
+                    JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void moFormKhachHang() {
