@@ -34,7 +34,7 @@ public class FormSanPham extends javax.swing.JFrame {
      * Creates new form FormSanPham
      */
     public FormSanPham() {
-        GiaoDien.caiDat();      // PHẢI đứng trước initComponents(): UI chỉ được gán lúc component được tạo
+        GiaoDienFormSanPham.caiDat();      // PHẢI đứng trước initComponents(): UI chỉ được gán lúc component được tạo
         initComponents();
         lamDepGiaoDien();       // thẻ, tiêu đề gradient, ô mô tả (những gì Design không vẽ được)
         caiDatBang();           // lấy model từ Design + gắn renderer tô màu
@@ -67,7 +67,7 @@ public class FormSanPham extends javax.swing.JFrame {
         txtGiaDen = new javax.swing.JTextField();
         btnLoc = new javax.swing.JButton();
         btnDatLai = new javax.swing.JButton();
-        jScrollPane2 = new shopquanao.ui.GiaoDien.KhungCuon();
+        jScrollPane2 = new shopquanao.ui.GiaoDienFormSanPham.KhungCuon();
         tblSanPham = new javax.swing.JTable();
         lblTongSP = new javax.swing.JLabel();
         pnlForm = new javax.swing.JPanel();
@@ -85,7 +85,7 @@ public class FormSanPham extends javax.swing.JFrame {
         txtMauSac = new javax.swing.JTextField();
         txtGiaBan = new javax.swing.JTextField();
         txtSoLuongTon = new javax.swing.JTextField();
-        jScrollPane1 = new shopquanao.ui.GiaoDien.KhungCuon();
+        jScrollPane1 = new shopquanao.ui.GiaoDienFormSanPham.KhungCuon();
         txtMoTa = new javax.swing.JTextArea();
         btnThem = new javax.swing.JButton();
         btnSua = new javax.swing.JButton();
@@ -444,36 +444,36 @@ public class FormSanPham extends javax.swing.JFrame {
      * focus... (toàn bộ nằm ở GiaoDien).
      */
     private void lamDepGiaoDien() {
-        setIconImage(GiaoDien.taoLogoUngDung());        // logo cửa sổ thay tách cà phê Java mặc định
-        getContentPane().setBackground(GiaoDien.NEN);   // nền cửa sổ để lộ ra quanh các "thẻ"
-        GiaoDien.tieuDe(pnlHeader, jLabel1);            // header gradient + họa tiết + icon túi hàng
-        GiaoDien.the(pnlForm);                          // thẻ trắng bo góc + đổ bóng mềm bên trái
-        GiaoDien.the(pnlFilter);                        // thẻ trắng bo góc + đổ bóng mềm chứa bộ lọc
-        GiaoDien.oNhapNhieuDong(jScrollPane1, txtMoTa); // ô Mô tả có viền bo + focus halo
+        setIconImage(GiaoDienFormSanPham.taoLogoUngDung());        // logo cửa sổ thay tách cà phê Java mặc định
+        getContentPane().setBackground(GiaoDienFormSanPham.NEN);   // nền cửa sổ để lộ ra quanh các "thẻ"
+        GiaoDienFormSanPham.tieuDe(pnlHeader, jLabel1);            // header gradient + họa tiết + icon túi hàng
+        GiaoDienFormSanPham.the(pnlForm);                          // thẻ trắng bo góc + đổ bóng mềm bên trái
+        GiaoDienFormSanPham.the(pnlFilter);                        // thẻ trắng bo góc + đổ bóng mềm chứa bộ lọc
+        GiaoDienFormSanPham.oNhapNhieuDong(jScrollPane1, txtMoTa); // ô Mô tả có viền bo + focus halo
 
         // Placeholder gợi ý mờ cho các ô nhập
-        GiaoDien.datGoiY(txtMaSP, "Tự động tạo");
-        GiaoDien.datGoiY(txtTenSP, "Nhập tên sản phẩm...");
-        GiaoDien.datGoiY(txtSize, "VD: S, M, L, XL");
-        GiaoDien.datGoiY(txtMauSac, "VD: Đen, Trắng, Navy");
-        GiaoDien.datGoiY(txtGiaBan, "VD: 150000");
-        GiaoDien.datGoiY(txtSoLuongTon, "VD: 20");
-        GiaoDien.datGoiY(txtTimKiem, "Tìm theo tên sản phẩm...");
-        GiaoDien.datGoiY(txtGiaTu, "Từ (VNĐ)");
-        GiaoDien.datGoiY(txtGiaDen, "Đến (VNĐ)");
-        GiaoDien.datIconTrai(txtTimKiem, GiaoDien.BieuTuong.TIM);
+        GiaoDienFormSanPham.datGoiY(txtMaSP, "Tự động tạo");
+        GiaoDienFormSanPham.datGoiY(txtTenSP, "Nhập tên sản phẩm...");
+        GiaoDienFormSanPham.datGoiY(txtSize, "VD: S, M, L, XL");
+        GiaoDienFormSanPham.datGoiY(txtMauSac, "VD: Đen, Trắng, Navy");
+        GiaoDienFormSanPham.datGoiY(txtGiaBan, "VD: 150000");
+        GiaoDienFormSanPham.datGoiY(txtSoLuongTon, "VD: 20");
+        GiaoDienFormSanPham.datGoiY(txtTimKiem, "Tìm theo tên sản phẩm...");
+        GiaoDienFormSanPham.datGoiY(txtGiaTu, "Từ (VNĐ)");
+        GiaoDienFormSanPham.datGoiY(txtGiaDen, "Đến (VNĐ)");
+        GiaoDienFormSanPham.datIconTrai(txtTimKiem, GiaoDienFormSanPham.BieuTuong.TIM);
 
         // Icon vector sắc nét cho các nút bấm
-        GiaoDien.ganIcon(btnThem, GiaoDien.BieuTuong.THEM);
-        GiaoDien.ganIcon(btnSua, GiaoDien.BieuTuong.SUA);
-        GiaoDien.ganIcon(btnXoa, GiaoDien.BieuTuong.XOA);
-        GiaoDien.ganIcon(btnLamMoi, GiaoDien.BieuTuong.LAM_MOI);
-        GiaoDien.ganIcon(btnLoc, GiaoDien.BieuTuong.TIM);
-        GiaoDien.ganIcon(btnDatLai, GiaoDien.BieuTuong.DAT_LAI);
+        GiaoDienFormSanPham.ganIcon(btnThem, GiaoDienFormSanPham.BieuTuong.THEM);
+        GiaoDienFormSanPham.ganIcon(btnSua, GiaoDienFormSanPham.BieuTuong.SUA);
+        GiaoDienFormSanPham.ganIcon(btnXoa, GiaoDienFormSanPham.BieuTuong.XOA);
+        GiaoDienFormSanPham.ganIcon(btnLamMoi, GiaoDienFormSanPham.BieuTuong.LAM_MOI);
+        GiaoDienFormSanPham.ganIcon(btnLoc, GiaoDienFormSanPham.BieuTuong.TIM);
+        GiaoDienFormSanPham.ganIcon(btnDatLai, GiaoDienFormSanPham.BieuTuong.DAT_LAI);
 
         // đẩy nhãn "Mô tả" xuống 8px cho ngang dòng chữ đầu tiên của ô mô tả
         lblMoTa.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        GiaoDien.nhanThongKe(lblTongSP);                // badge thống kê dạng viên thuốc
+        GiaoDienFormSanPham.nhanThongKe(lblTongSP);                // badge thống kê dạng viên thuốc
     }
 
     /**
@@ -490,7 +490,7 @@ public class FormSanPham extends javax.swing.JFrame {
             SwingConstants.CENTER, SwingConstants.CENTER, SwingConstants.CENTER, SwingConstants.CENTER,
             SwingConstants.CENTER, SwingConstants.CENTER, SwingConstants.CENTER
         };
-        GiaoDien.caiDatBang(tblSanPham, canLe, COT_TON_KHO, NGUONG_TON_THAP, COT_KICH_CO);
+        GiaoDienFormSanPham.caiDatBang(tblSanPham, canLe, COT_TON_KHO, NGUONG_TON_THAP, COT_KICH_CO);
     }
 
     private void napLoaiSanPham() {
@@ -763,7 +763,7 @@ public class FormSanPham extends javax.swing.JFrame {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        // Look & Feel do GiaoDien.caiDat() thiết lập trong constructor, không cần đặt ở đây
+        // Look & Feel do GiaoDienFormSanPham.caiDat() thiết lập trong constructor, không cần đặt ở đây
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new FormSanPham().setVisible(true));

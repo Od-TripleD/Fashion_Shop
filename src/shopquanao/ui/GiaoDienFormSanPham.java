@@ -80,9 +80,9 @@ import javax.swing.text.JTextComponent;
  * sổ. - Bảng dữ liệu hiện đại: hover dòng mượt, huy hiệu (pill badge) màu
  * pastel cho Tồn kho & Kích cỡ, thanh cuộn mảnh bo tròn, header sạch.
  */
-public final class GiaoDien {
+public final class GiaoDienFormSanPham {
 
-    private GiaoDien() {
+    private GiaoDienFormSanPham() {
     }
 
     // ===================== BẢNG MÀU =====================
