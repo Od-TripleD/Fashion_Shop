@@ -1,13 +1,16 @@
 package shopquanao.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.sql.SQLException;
 import java.util.List;
 import javax.swing.*;
+import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.DefaultTableModel;
 import shopquanao.dao.KhachHangDAO;
 import shopquanao.model.KhachHang;
@@ -39,6 +42,7 @@ public class FormKhachHang extends JFrame {
         }
     };
     private final JTable table = new JTable(tableModel);
+    private final JLabel lblTongSo = new JLabel("Tổng số: 0 khách");
 
     public FormKhachHang() {
         super("Quản lý khách hàng");
@@ -46,57 +50,136 @@ public class FormKhachHang extends JFrame {
         initUI();
         initEvents();
         taiLai();
-        setSize(850, 560);
+        setSize(1100, 720);
         setLocationRelativeTo(null);
     }
 
+    // ----- Màu giống form Loại sản phẩm -----
+    private static final Color NAVY = new Color(30, 58, 95);
+    private static final Color NEN = new Color(241, 244, 249);
+    private static final Color XANH_LA = new Color(31, 132, 74);
+    private static final Color XANH_DUONG = new Color(29, 111, 214);
+    private static final Color DO = new Color(220, 53, 69);
+    private static final Color XAM = new Color(108, 117, 125);
+    private static final Font FONT = new Font("Segoe UI", Font.PLAIN, 14);
+    private static final Font FONT_DAM = new Font("Segoe UI", Font.BOLD, 14);
+
     private void initUI() {
         txtMaKH.setEditable(false);
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        JPanel pnlInput = new JPanel(new GridBagLayout());
-        pnlInput.setBorder(BorderFactory.createTitledBorder("Thông tin khách hàng"));
-        addRow(pnlInput, 0, "Mã KH:", txtMaKH);
-        addRow(pnlInput, 1, "Họ tên:", txtHoTen);
-        addRow(pnlInput, 2, "Giới tính:", cboGioiTinh);
-        addRow(pnlInput, 3, "SĐT:", txtSdt);
-        addRow(pnlInput, 4, "Email:", txtEmail);
-        addRow(pnlInput, 5, "Địa chỉ:", txtDiaChi);
+        // Thanh tiêu đề
+        JLabel lblTieuDe = new JLabel("QUẢN LÝ KHÁCH HÀNG");
+        lblTieuDe.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        lblTieuDe.setForeground(Color.WHITE);
+        JPanel pnlHeader = new JPanel(new FlowLayout(FlowLayout.LEFT, 24, 20));
+        pnlHeader.setBackground(NAVY);
+        pnlHeader.add(lblTieuDe);
 
-        JPanel pnlButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        // Cột trái: ô nhập và nút
+        JPanel pnlFields = new JPanel(new GridLayout(0, 1, 0, 4));
+        pnlFields.setOpaque(false);
+        themO(pnlFields, "Mã khách hàng", txtMaKH);
+        themO(pnlFields, "Họ tên", txtHoTen);
+        themO(pnlFields, "Giới tính", cboGioiTinh);
+        themO(pnlFields, "Số điện thoại", txtSdt);
+        themO(pnlFields, "Email", txtEmail);
+        themO(pnlFields, "Địa chỉ", txtDiaChi);
+        txtMaKH.setBackground(new Color(242, 242, 242));
+        cboGioiTinh.setBackground(Color.WHITE);
+
+        JPanel pnlButtons = new JPanel(new GridLayout(2, 2, 10, 10));
+        pnlButtons.setOpaque(false);
+        pnlButtons.setBorder(BorderFactory.createEmptyBorder(18, 0, 0, 0));
+        toMauNut(btnThem, XANH_LA);
+        toMauNut(btnSua, XANH_DUONG);
+        toMauNut(btnXoa, DO);
+        toMauNut(btnLamMoi, XAM);
         pnlButtons.add(btnThem);
         pnlButtons.add(btnSua);
         pnlButtons.add(btnXoa);
         pnlButtons.add(btnLamMoi);
 
-        JPanel pnlTop = new JPanel(new BorderLayout());
-        pnlTop.add(pnlInput, BorderLayout.CENTER);
-        pnlTop.add(pnlButtons, BorderLayout.SOUTH);
+        JPanel pnlForm = new JPanel(new BorderLayout());
+        pnlForm.setOpaque(false);
+        pnlForm.add(pnlFields, BorderLayout.NORTH);
+        pnlForm.add(pnlButtons, BorderLayout.CENTER);
 
-        JPanel pnlSearch = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        pnlSearch.add(new JLabel("Họ tên / SĐT:"));
-        pnlSearch.add(txtTimKiem);
-        pnlSearch.add(btnTimKiem);
+        JPanel pnlLeft = new JPanel(new BorderLayout());
+        pnlLeft.setBackground(Color.WHITE);
+        pnlLeft.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        pnlLeft.setPreferredSize(new Dimension(320, 0));
+        pnlLeft.add(pnlForm, BorderLayout.NORTH);
 
-        JPanel pnlCenter = new JPanel(new BorderLayout());
-        pnlCenter.add(pnlSearch, BorderLayout.NORTH);
-        pnlCenter.add(new JScrollPane(table), BorderLayout.CENTER);
+        // Cột phải: tìm kiếm, tổng số, bảng
+        JLabel lblTim = new JLabel("Tìm tên / SĐT");
+        lblTim.setFont(FONT);
+        txtTimKiem.setFont(FONT);
+        toMauNut(btnTimKiem, NAVY);
+        btnTimKiem.setPreferredSize(new Dimension(130, 36));
+        JPanel pnlSearch = new JPanel(new BorderLayout(12, 0));
+        pnlSearch.setBackground(Color.WHITE);
+        pnlSearch.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        pnlSearch.add(lblTim, BorderLayout.WEST);
+        pnlSearch.add(txtTimKiem, BorderLayout.CENTER);
+        pnlSearch.add(btnTimKiem, BorderLayout.EAST);
 
-        add(pnlTop, BorderLayout.NORTH);
-        add(pnlCenter, BorderLayout.CENTER);
+        lblTongSo.setFont(FONT_DAM);
+        lblTongSo.setForeground(new Color(30, 64, 175));
+        lblTongSo.setBackground(new Color(220, 232, 252));
+        lblTongSo.setOpaque(true);
+        lblTongSo.setBorder(BorderFactory.createEmptyBorder(6, 0, 6, 0));
+        JPanel pnlTongSo = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 14));
+        pnlTongSo.setOpaque(false);
+        pnlTongSo.add(lblTongSo);
+
+        JPanel pnlRightTop = new JPanel(new BorderLayout());
+        pnlRightTop.setOpaque(false);
+        pnlRightTop.add(pnlSearch, BorderLayout.NORTH);
+        pnlRightTop.add(pnlTongSo, BorderLayout.SOUTH);
+
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        table.setRowHeight(28);
+        table.getTableHeader().setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.getViewport().setBackground(Color.WHITE);
+
+        JPanel pnlRight = new JPanel(new BorderLayout());
+        pnlRight.setOpaque(false);
+        pnlRight.add(pnlRightTop, BorderLayout.NORTH);
+        pnlRight.add(scroll, BorderLayout.CENTER);
+
+        JPanel pnlBody = new JPanel(new BorderLayout(18, 0));
+        pnlBody.setBackground(NEN);
+        pnlBody.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        pnlBody.add(pnlLeft, BorderLayout.WEST);
+        pnlBody.add(pnlRight, BorderLayout.CENTER);
+
+        add(pnlHeader, BorderLayout.NORTH);
+        add(pnlBody, BorderLayout.CENTER);
     }
 
-    private void addRow(JPanel p, int row, String label, JComponent field) {
-        GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(3, 6, 3, 6);
-        c.gridy = row;
-        c.gridx = 0;
-        c.anchor = GridBagConstraints.WEST;
-        p.add(new JLabel(label), c);
-        c.gridx = 1;
-        c.weightx = 1;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        p.add(field, c);
+    // Nhãn nằm trên, ô nhập nằm dưới
+    private void themO(JPanel p, String nhan, JComponent o) {
+        JLabel lbl = new JLabel(nhan);
+        lbl.setFont(FONT);
+        lbl.setVerticalAlignment(SwingConstants.BOTTOM);
+        o.setFont(FONT);
+        o.setPreferredSize(new Dimension(280, 32));
+        p.add(lbl);
+        p.add(o);
+    }
+
+    // BasicButtonUI để Windows không đè mất màu nền của nút
+    private void toMauNut(JButton b, Color mau) {
+        b.setUI(new BasicButtonUI());
+        b.setBackground(mau);
+        b.setForeground(Color.WHITE);
+        b.setFont(FONT_DAM);
+        b.setOpaque(true);
+        b.setFocusPainted(false);
+        b.setPreferredSize(new Dimension(130, 38));
+        b.setCursor(new Cursor(Cursor.HAND_CURSOR));
     }
 
     private void initEvents() {
@@ -199,6 +282,7 @@ public class FormKhachHang extends JFrame {
 
     private void hienThiBang(List<KhachHang> list) {
         tableModel.setRowCount(0);
+        lblTongSo.setText("Tổng số: " + list.size() + " khách");
         for (KhachHang x : list) {
             tableModel.addRow(new Object[]{x.getMaKH(), x.getHoTen(), x.getGioiTinh(),
                 x.getSdt(), x.getEmail(), x.getDiaChi()});
