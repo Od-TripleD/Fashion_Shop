@@ -100,30 +100,29 @@ public final class CTHD_UI {
         String text = (trangThai == null || trangThai.isBlank()) ? "—" : trangThai;
         lblTrangThai.setText(text);
         switch (text) {
-            case "Chờ xử lý" -> {
+            case "Chờ xử lý":
                 lblTrangThai.setBackground(new Color(0xFEF3C7));
                 lblTrangThai.setForeground(WARNING);
                 lblTrangThai.putClientProperty("FlatLaf.style",
                         "arc: 999; background: #FEF3C7; foreground: #B45309; border: 5,12,5,12");
-            }
-            case "Đã thanh toán" -> {
+                break;
+            case "Đã thanh toán":
                 lblTrangThai.setBackground(new Color(0xDCFCE7));
                 lblTrangThai.setForeground(SUCCESS);
                 lblTrangThai.putClientProperty("FlatLaf.style",
                         "arc: 999; background: #DCFCE7; foreground: #15803D; border: 5,12,5,12");
-            }
-            case "Đã hủy" -> {
+                break;
+            case "Đã hủy":
                 lblTrangThai.setBackground(new Color(0xFEE2E2));
                 lblTrangThai.setForeground(DANGER);
                 lblTrangThai.putClientProperty("FlatLaf.style",
                         "arc: 999; background: #FEE2E2; foreground: #B91C1C; border: 5,12,5,12");
-            }
-            default -> {
+                break;
+            default:
                 lblTrangThai.setBackground(new Color(0xF1F5F9));
                 lblTrangThai.setForeground(TEXT_SECONDARY);
                 lblTrangThai.putClientProperty("FlatLaf.style",
                         "arc: 999; background: #F1F5F9; foreground: #475569; border: 5,12,5,12");
-            }
         }
     }
 
@@ -296,7 +295,7 @@ public final class CTHD_UI {
         lblEditorTitle.setIconTextGap(8);
 
         txtTimKiem.putClientProperty("FlatLaf.style",
-                "arc: 16; background: #F8FAFC; borderColor: #E2E8F0; focusedBorderColor: #93C5FD");
+                "background: #F8FAFC; borderColor: #E2E8F0; focusedBorderColor: #93C5FD");
         txtTimKiem.putClientProperty("JTextField.placeholderText", "Tìm tên sản phẩm, size, màu...");
         txtTimKiem.putClientProperty("JTextField.leadingIcon",
                 new VectorIcon(VectorIcon.Kind.SEARCH, TEXT_MUTED, 15));
@@ -310,7 +309,7 @@ public final class CTHD_UI {
                 "arc: 999; background: #E2E8F0; foreground: #16A34A");
 
         txtSoLuong.putClientProperty("FlatLaf.style",
-                "arc: 14; background: #F8FAFC; borderColor: #CBD5E1; focusedBorderColor: #93C5FD");
+                "background: #F8FAFC; borderColor: #CBD5E1; focusedBorderColor: #93C5FD");
         styleStepperButton(btnTru1, VectorIcon.Kind.MINUS);
         styleStepperButton(btnCong, VectorIcon.Kind.PLUS);
 
@@ -325,16 +324,16 @@ public final class CTHD_UI {
         JLabel lblThanhTienVal = dungTheGia(pnlThanhTien, "Thành tiền", PRIMARY, PRIMARY_DARK);
 
         styleActionButton(btnThem, VectorIcon.Kind.PLUS, Color.WHITE,
-                "arc: 16; background: #2563EB; foreground: #FFFFFF; borderWidth: 0; "
+                "background: #2563EB; foreground: #FFFFFF; borderWidth: 0; "
               + "hoverBackground: #1D4ED8; pressedBackground: #1E40AF; font: bold");
         styleActionButton(btnSua, VectorIcon.Kind.EDIT, PRIMARY,
-                "arc: 16; background: #EFF6FF; foreground: #2563EB; borderColor: #BFDBFE; "
+                "background: #EFF6FF; foreground: #2563EB; borderColor: #BFDBFE; "
               + "hoverBackground: #DBEAFE; font: bold");
         styleActionButton(btnLamMoi, VectorIcon.Kind.REFRESH, TEXT_SECONDARY,
-                "arc: 16; background: #FFFFFF; foreground: #475569; borderColor: #CBD5E1; "
+                "background: #FFFFFF; foreground: #475569; borderColor: #CBD5E1; "
               + "hoverBackground: #F8FAFC; font: bold");
         styleActionButton(btnXoa, VectorIcon.Kind.TRASH, DANGER,
-                "arc: 16; background: #FEF2F2; foreground: #B91C1C; borderColor: #FECACA; "
+                "background: #FEF2F2; foreground: #B91C1C; borderColor: #FECACA; "
               + "hoverBackground: #FEE2E2; font: bold");
 
         lblCapTong.setIcon(new VectorIcon(VectorIcon.Kind.WALLET, PRIMARY, 18));
@@ -349,7 +348,7 @@ public final class CTHD_UI {
         btn.setIcon(new VectorIcon(iconKind, TEXT_PRIMARY, 14));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.putClientProperty("FlatLaf.style",
-                "arc: 14; background: #FFFFFF; borderColor: #CBD5E1; hoverBackground: #F8FAFC");
+                "background: #FFFFFF; borderColor: #CBD5E1; hoverBackground: #F8FAFC");
     }
 
     private static void styleActionButton(JButton btn, VectorIcon.Kind iconKind, Color iconColor, String style) {
@@ -751,23 +750,25 @@ public final class CTHD_UI {
             int s = size;
 
             switch (kind) {
-                case INVOICE -> {
+                case INVOICE:
                     g2.drawRoundRect(3, 2, s - 6, s - 4, 5, 5);
                     g2.drawLine(6, s / 3, s - 6, s / 3);
                     g2.drawLine(6, s / 2 + 1, s - 6, s / 2 + 1);
                     g2.drawLine(6, s - 6, s / 2 + 2, s - 6);
-                }
-                case SEARCH -> {
+                    break;
+                case SEARCH:
                     int r = s * 5 / 8;
                     g2.drawOval(2, 2, r, r);
                     g2.drawLine(r + 1, r + 1, s - 2, s - 2);
-                }
-                case PLUS -> {
+                    break;
+                case PLUS:
                     g2.drawLine(s / 2, 3, s / 2, s - 3);
                     g2.drawLine(3, s / 2, s - 3, s / 2);
-                }
-                case MINUS -> g2.drawLine(3, s / 2, s - 3, s / 2);
-                case EDIT -> {
+                    break;
+                case MINUS:
+                    g2.drawLine(3, s / 2, s - 3, s / 2);
+                    break;
+                case EDIT:
                     GeneralPath p = new GeneralPath();
                     p.moveTo(3, s - 3);
                     p.lineTo(4, s - 7);
@@ -776,35 +777,35 @@ public final class CTHD_UI {
                     p.lineTo(7, s - 4);
                     p.closePath();
                     g2.draw(p);
-                }
-                case TRASH -> {
+                    break;
+                case TRASH:
                     g2.drawLine(2, 4, s - 2, 4);
                     g2.drawLine(s / 2 - 2, 2, s / 2 + 2, 2);
                     g2.drawRoundRect(4, 4, s - 8, s - 6, 3, 3);
                     g2.drawLine(s / 2, 7, s / 2, s - 5);
-                }
-                case REFRESH -> {
+                    break;
+                case REFRESH:
                     g2.draw(new Arc2D.Float(2, 2, s - 4, s - 4, 40, 275, Arc2D.OPEN));
                     g2.drawLine(s - 3, 3, s - 3, 7);
                     g2.drawLine(s - 3, 7, s - 7, 7);
-                }
-                case LIST -> {
+                    break;
+                case LIST:
                     for (int i = 0; i < 3; i++) {
                         int yy = 4 + i * (s - 8) / 2;
                         g2.fillOval(2, yy - 1, 2, 2);
                         g2.drawLine(6, yy, s - 2, yy);
                     }
-                }
-                case BOX -> {
+                    break;
+                case BOX:
                     g2.drawRoundRect(2, 5, s - 4, s - 7, 4, 4);
                     g2.drawLine(2, 8, s - 2, 8);
                     g2.drawLine(s / 2, 5, s / 2, s - 2);
-                }
-                case WALLET -> {
+                    break;
+                case WALLET:
                     g2.drawRoundRect(2, 4, s - 4, s - 7, 5, 5);
                     g2.drawRoundRect(s / 2 + 1, s / 2 - 2, s / 2 - 2, 5, 3, 3);
                     g2.fillOval(s - 6, s / 2, 2, 2);
-                }
+                    break;
             }
             g2.dispose();
         }

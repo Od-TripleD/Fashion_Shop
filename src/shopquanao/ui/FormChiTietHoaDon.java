@@ -4,14 +4,11 @@
  */
 package shopquanao.ui;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -20,9 +17,16 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import shopquanao.dao.ChiTietHoaDonDAO;
 import shopquanao.dao.ChiTietHoaDonDAO.ChiTietRow;
-import shopquanao.util.DBConnect;
+import shopquanao.dao.ChiTietHoaDonDAO.HoaDonItem;
+import shopquanao.dao.ChiTietHoaDonDAO.SanPhamItem;
+import shopquanao.model.ChiTietHoaDon;
 
 /**
+ * FORM (UI): màn hình quản lý chi tiết hóa đơn.
+ * Form KHÔNG chứa câu SQL — mọi thao tác dữ liệu đều đi qua ChiTietHoaDonDAO.
+ *
+ * Phần giao diện kéo thả (FormChiTietHoaDon.form + initComponents) và phần
+ * làm đẹp FlatLaf (CTHD_UI) được giữ nguyên.
  *
  * @author TripleD
  */
@@ -32,7 +36,7 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
             .getLogger(FormChiTietHoaDon.class.getName());
     private static final DecimalFormat MONEY_FMT;
     static {
-        DecimalFormatSymbols sym = new DecimalFormatSymbols(Locale.of("vi", "VN"));
+        DecimalFormatSymbols sym = new DecimalFormatSymbols();
         sym.setGroupingSeparator('.');
         MONEY_FMT = new DecimalFormat("#,###", sym);
     }
@@ -41,8 +45,8 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
     private final JLabel lblDonGiaVal;
     private final JLabel lblThanhTienVal;
 
-    private final List<Object[]> dsHoaDon = new ArrayList<>(); // [maHD, hoTen, ngayLap, trangThai, tongTien]
-    private final List<Object[]> dsSanPham = new ArrayList<>(); // [maSP, tenSP, size, mauSac, giaBan, soLuongTon]
+    private List<HoaDonItem> dsHoaDon = new ArrayList<>();
+    private List<SanPhamItem> dsSanPham = new ArrayList<>();
     private List<ChiTietRow> displayedRows = new ArrayList<>();
 
     private Integer currentMaHD = null;
@@ -117,62 +121,49 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
         txtTimKiem.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
-                if (!isLoading)
+                if (!isLoading) {
                     taiBangChiTiet();
+                }
             }
 
             @Override
             public void removeUpdate(DocumentEvent e) {
-                if (!isLoading)
+                if (!isLoading) {
                     taiBangChiTiet();
+                }
             }
 
             @Override
             public void changedUpdate(DocumentEvent e) {
-                if (!isLoading)
+                if (!isLoading) {
                     taiBangChiTiet();
+                }
             }
         });
     }
 
-    // ===================== NẠP DỮ LIỆU =====================
+    // ===================== NẠP DỮ LIỆU (QUA DAO) =====================
     private void loadComboBoxHoaDon(Integer keepMaHD) {
         isLoading = true;
         try {
-            dsHoaDon.clear();
+            dsHoaDon = dao.getDanhSachHoaDon();
             DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-            String sql = """
-                    SELECT h.MaHD, k.HoTen, h.NgayLap, h.TrangThai, h.TongTien
-                    FROM HoaDon h
-                    JOIN KhachHang k ON h.MaKH = k.MaKH
-                    ORDER BY h.MaHD DESC
-                    """;
-
             int selectIdx = -1;
-            try (Connection conn = DBConnect.getConnection();
-                    PreparedStatement ps = conn.prepareStatement(sql);
-                    ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    int maHD = rs.getInt("MaHD");
-                    String hoTen = rs.getString("HoTen");
-                    String ngayLap = rs.getString("NgayLap");
-                    String trangThai = rs.getString("TrangThai");
-                    long tongTien = rs.getLong("TongTien");
 
-                    dsHoaDon.add(new Object[] { maHD, hoTen, ngayLap, trangThai, tongTien });
-                    model.addElement("HD" + maHD + " — " + hoTen + " (" + trangThai + ")");
-                    if (keepMaHD != null && maHD == keepMaHD) {
-                        selectIdx = dsHoaDon.size() - 1;
-                    }
+            for (int i = 0; i < dsHoaDon.size(); i++) {
+                HoaDonItem hd = dsHoaDon.get(i);
+                model.addElement(hd.toString());
+                if (keepMaHD != null && hd.maHD == keepMaHD) {
+                    selectIdx = i;
                 }
             }
             cboHoaDon.setModel(model);
             if (!dsHoaDon.isEmpty()) {
                 cboHoaDon.setSelectedIndex(selectIdx >= 0 ? selectIdx : 0);
             }
-        } catch (Exception ex) {
+        } catch (SQLException ex) {
             logger.log(java.util.logging.Level.SEVERE, "Lỗi tải danh sách hóa đơn", ex);
-            JOptionPane.showMessageDialog(this, "Không tải được hóa đơn: " + ex.getMessage());
+            baoLoi("Không tải được hóa đơn: " + ex.getMessage());
         } finally {
             isLoading = false;
         }
@@ -181,40 +172,24 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
     private void loadComboBoxSanPham(Integer keepMaSP) {
         isLoading = true;
         try {
-            dsSanPham.clear();
+            dsSanPham = dao.getDanhSachSanPham();
             DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-            String sql = """
-                    SELECT MaSP, TenSP, Size, MauSac, GiaBan, SoLuongTon
-                    FROM SanPham
-                    ORDER BY TenSP ASC
-                    """;
-
             int selectIdx = -1;
-            try (Connection conn = DBConnect.getConnection();
-                    PreparedStatement ps = conn.prepareStatement(sql);
-                    ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    int maSP = rs.getInt("MaSP");
-                    String tenSP = rs.getString("TenSP");
-                    String size = rs.getString("Size");
-                    String mauSac = rs.getString("MauSac");
-                    long giaBan = rs.getLong("GiaBan");
-                    int ton = rs.getInt("SoLuongTon");
 
-                    dsSanPham.add(new Object[] { maSP, tenSP, size, mauSac, giaBan, ton });
-                    model.addElement(tenSP + " • " + size + " • " + mauSac + " (tồn: " + ton + ")");
-                    if (keepMaSP != null && maSP == keepMaSP) {
-                        selectIdx = dsSanPham.size() - 1;
-                    }
+            for (int i = 0; i < dsSanPham.size(); i++) {
+                SanPhamItem sp = dsSanPham.get(i);
+                model.addElement(sp.toString());
+                if (keepMaSP != null && sp.maSP == keepMaSP) {
+                    selectIdx = i;
                 }
             }
             cboSanPham.setModel(model);
             if (!dsSanPham.isEmpty()) {
                 cboSanPham.setSelectedIndex(selectIdx >= 0 ? selectIdx : 0);
             }
-        } catch (Exception ex) {
+        } catch (SQLException ex) {
             logger.log(java.util.logging.Level.SEVERE, "Lỗi tải danh sách sản phẩm", ex);
-            JOptionPane.showMessageDialog(this, "Không tải được sản phẩm: " + ex.getMessage());
+            baoLoi("Không tải được sản phẩm: " + ex.getMessage());
         } finally {
             isLoading = false;
         }
@@ -236,14 +211,12 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
             return;
         }
 
-        Object[] hd = dsHoaDon.get(idx);
-        currentMaHD = (int) hd[0];
-        String hoTen = (String) hd[1];
-        String ngayLap = (String) hd[2];
-        currentTrangThai = (String) hd[3];
+        HoaDonItem hd = dsHoaDon.get(idx);
+        currentMaHD = hd.maHD;
+        currentTrangThai = hd.trangThai;
 
         CTHD_UI.capNhatBadgeTrangThai(lblTrangThai, currentTrangThai);
-        lblThongTinPhu.setText("Khách hàng: " + hoTen + " • Ngày lập: " + ngayLap);
+        lblThongTinPhu.setText("Khách hàng: " + hd.hoTen + " • Ngày lập: " + hd.ngayLap);
 
         taiBangChiTiet();
         capNhatThongTinSanPhamDangChon();
@@ -280,9 +253,9 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
             lblSoDong.setText(displayedRows.size() + " dòng");
             lblTongSoLuong.setText(tongSL + " sản phẩm");
             lblTongTien.setText(formatMoney(tongTien));
-        } catch (Exception ex) {
+        } catch (SQLException ex) {
             logger.log(java.util.logging.Level.SEVERE, "Lỗi tải chi tiết hóa đơn", ex);
-            JOptionPane.showMessageDialog(this, "Không tải được chi tiết hóa đơn: " + ex.getMessage());
+            baoLoi("Không tải được chi tiết hóa đơn: " + ex.getMessage());
         }
     }
 
@@ -301,8 +274,7 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
             isLoading = true;
             cboSanPham.setSelectedIndex(spIdx);
             isLoading = false;
-            int ton = (int) dsSanPham.get(spIdx)[5];
-            CTHD_UI.capNhatTonKho(lblTonKho, pgbTonKho, ton);
+            CTHD_UI.capNhatTonKho(lblTonKho, pgbTonKho, dsSanPham.get(spIdx).soLuongTon);
         }
 
         // Khi sửa, giữ nguyên DonGia gốc của dòng chi tiết
@@ -322,14 +294,11 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
             return;
         }
 
-        Object[] sp = dsSanPham.get(idx);
-        long giaBan = (long) sp[4];
-        int ton = (int) sp[5];
-
-        CTHD_UI.capNhatTonKho(lblTonKho, pgbTonKho, ton);
-        long donGiaHienThi = (selectedRow != null && selectedRow.maSP == (int) sp[0])
+        SanPhamItem sp = dsSanPham.get(idx);
+        CTHD_UI.capNhatTonKho(lblTonKho, pgbTonKho, sp.soLuongTon);
+        long donGiaHienThi = (selectedRow != null && selectedRow.maSP == sp.maSP)
                 ? selectedRow.donGia
-                : giaBan;
+                : sp.giaBan;
         lblDonGiaVal.setText(formatMoney(donGiaHienThi));
         capNhatThanhTien();
     }
@@ -359,7 +328,7 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
         }
         int spIdx = cboSanPham.getSelectedIndex();
         if (spIdx < 0 || spIdx >= dsSanPham.size()) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn sản phẩm.");
+            canhBao("Vui lòng chọn sản phẩm.");
             return;
         }
         Integer soLuong = docSoLuongHopLe();
@@ -367,30 +336,26 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
             return;
         }
 
-        Object[] sp = dsSanPham.get(spIdx);
-        int maSP = (int) sp[0];
-        long giaBan = (long) sp[4];
-        int tonKho = (int) sp[5];
-
-        if (soLuong > tonKho) {
-            JOptionPane.showMessageDialog(this,
-                    "Số lượng vượt tồn kho hiện tại (" + tonKho + ").");
+        SanPhamItem sp = dsSanPham.get(spIdx);
+        if (soLuong > sp.soLuongTon) {
+            canhBao("Số lượng vượt tồn kho hiện tại (" + sp.soLuongTon + ").");
             return;
         }
 
         try {
-            if (dao.daTonTaiTrongHoaDon(currentMaHD, maSP)) {
-                JOptionPane.showMessageDialog(this,
-                        "Sản phẩm đã có trong hóa đơn, hãy chọn dòng đó và dùng \"Cập nhật SL\".");
+            if (dao.daTonTaiTrongHoaDon(currentMaHD, sp.maSP)) {
+                canhBao("Sản phẩm đã có trong hóa đơn, hãy chọn dòng đó và dùng \"Cập nhật SL\".");
                 return;
             }
 
-            dao.themChiTiet(currentMaHD, maSP, soLuong, giaBan);
-            napLaiSauThayDoi(maSP);
-            JOptionPane.showMessageDialog(this, "Đã thêm sản phẩm vào hóa đơn.");
-        } catch (Exception ex) {
+            ChiTietHoaDon ct = new ChiTietHoaDon(currentMaHD, sp.maSP, soLuong, sp.giaBan);
+            if (dao.insert(ct)) {
+                napLaiSauThayDoi(sp.maSP);
+                JOptionPane.showMessageDialog(this, "Đã thêm sản phẩm vào hóa đơn.");
+            }
+        } catch (SQLException ex) {
             logger.log(java.util.logging.Level.SEVERE, "Lỗi thêm chi tiết hóa đơn", ex);
-            JOptionPane.showMessageDialog(this, "Không thêm được: " + ex.getMessage());
+            xuLyLoiSQL(ex, "Thêm");
         }
     }
 
@@ -399,7 +364,7 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
             return;
         }
         if (selectedRow == null) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn một dòng trong bảng để sửa.");
+            canhBao("Vui lòng chọn một dòng trong bảng để sửa.");
             return;
         }
         Integer soLuongMoi = docSoLuongHopLe();
@@ -409,26 +374,29 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
 
         int chenh = soLuongMoi - selectedRow.soLuong;
         if (chenh == 0) {
-            JOptionPane.showMessageDialog(this, "Số lượng không thay đổi.");
+            canhBao("Số lượng không thay đổi.");
             return;
         }
 
         int spIdx = timIndexSanPham(selectedRow.maSP);
-        int tonKho = spIdx >= 0 ? (int) dsSanPham.get(spIdx)[5] : 0;
+        int tonKho = spIdx >= 0 ? dsSanPham.get(spIdx).soLuongTon : 0;
         if (chenh > 0 && chenh > tonKho) {
-            JOptionPane.showMessageDialog(this,
-                    "Tồn kho hiện tại (" + tonKho + ") không đủ để tăng thêm " + chenh + ".");
+            canhBao("Tồn kho hiện tại (" + tonKho + ") không đủ để tăng thêm " + chenh + ".");
             return;
         }
 
         try {
-            dao.suaSoLuong(selectedRow.maCT, currentMaHD, selectedRow.maSP,
-                    selectedRow.soLuong, soLuongMoi);
-            napLaiSauThayDoi(selectedRow.maSP);
-            JOptionPane.showMessageDialog(this, "Đã cập nhật số lượng.");
-        } catch (Exception ex) {
+            ChiTietHoaDon ct = new ChiTietHoaDon(
+                    selectedRow.maCT, currentMaHD, selectedRow.maSP, soLuongMoi, selectedRow.donGia);
+            if (dao.update(ct)) {
+                napLaiSauThayDoi(selectedRow.maSP);
+                JOptionPane.showMessageDialog(this, "Đã cập nhật số lượng.");
+            } else {
+                canhBao("Không tìm thấy dòng chi tiết cần sửa (có thể đã bị xóa).");
+            }
+        } catch (SQLException ex) {
             logger.log(java.util.logging.Level.SEVERE, "Lỗi sửa số lượng", ex);
-            JOptionPane.showMessageDialog(this, "Không cập nhật được: " + ex.getMessage());
+            xuLyLoiSQL(ex, "Sửa");
         }
     }
 
@@ -437,7 +405,7 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
             return;
         }
         if (selectedRow == null) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn một dòng trong bảng để xóa.");
+            canhBao("Vui lòng chọn một dòng trong bảng để xóa.");
             return;
         }
 
@@ -452,12 +420,15 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
 
         try {
             int maSP = selectedRow.maSP;
-            dao.xoaChiTiet(selectedRow.maCT, currentMaHD, maSP, selectedRow.soLuong);
-            napLaiSauThayDoi(maSP);
-            JOptionPane.showMessageDialog(this, "Đã xóa dòng và hoàn lại tồn kho.");
-        } catch (Exception ex) {
+            if (dao.delete(selectedRow.maCT)) {
+                napLaiSauThayDoi(maSP);
+                JOptionPane.showMessageDialog(this, "Đã xóa dòng và hoàn lại tồn kho.");
+            } else {
+                canhBao("Không tìm thấy dòng chi tiết cần xóa (có thể đã bị xóa).");
+            }
+        } catch (SQLException ex) {
             logger.log(java.util.logging.Level.SEVERE, "Lỗi xóa chi tiết hóa đơn", ex);
-            JOptionPane.showMessageDialog(this, "Không xóa được: " + ex.getMessage());
+            xuLyLoiSQL(ex, "Xóa");
         }
     }
 
@@ -471,7 +442,7 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
 
         Integer keepHD = currentMaHD;
         int spIdx = cboSanPham.getSelectedIndex();
-        Integer keepSP = (spIdx >= 0 && spIdx < dsSanPham.size()) ? (int) dsSanPham.get(spIdx)[0] : null;
+        Integer keepSP = (spIdx >= 0 && spIdx < dsSanPham.size()) ? dsSanPham.get(spIdx).maSP : null;
 
         loadComboBoxHoaDon(keepHD);
         loadComboBoxSanPham(keepSP);
@@ -490,15 +461,14 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
         hienThiHoaDonDangChon();
     }
 
-    // ===================== HỖ TRỢ KIỂM TRA & FORMAT =====================
+    // ===================== HỖ TRỢ KIỂM TRA, LỖI SQL & FORMAT =====================
     private boolean kiemTraHoaDonChoXuLy() {
         if (currentMaHD == null) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn hóa đơn.");
+            canhBao("Vui lòng chọn hóa đơn.");
             return false;
         }
         if (!"Chờ xử lý".equals(currentTrangThai)) {
-            JOptionPane.showMessageDialog(this,
-                    "Hóa đơn đang ở trạng thái \"" + currentTrangThai + "\", chỉ được xem.");
+            canhBao("Hóa đơn đang ở trạng thái \"" + currentTrangThai + "\", chỉ được xem.");
             return false;
         }
         return true;
@@ -509,13 +479,13 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
         try {
             int sl = Integer.parseInt(raw);
             if (sl <= 0) {
-                JOptionPane.showMessageDialog(this, "Số lượng phải là số nguyên lớn hơn 0.");
+                canhBao("Số lượng phải là số nguyên lớn hơn 0.");
                 txtSoLuong.requestFocus();
                 return null;
             }
             return sl;
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Số lượng phải là số nguyên hợp lệ.");
+            canhBao("Số lượng phải là số nguyên hợp lệ.");
             txtSoLuong.requestFocus();
             return null;
         }
@@ -536,18 +506,40 @@ public class FormChiTietHoaDon extends javax.swing.JFrame {
         }
         int idx = cboSanPham.getSelectedIndex();
         if (idx >= 0 && idx < dsSanPham.size()) {
-            return (long) dsSanPham.get(idx)[4];
+            return dsSanPham.get(idx).giaBan;
         }
         return 0;
     }
 
     private int timIndexSanPham(int maSP) {
         for (int i = 0; i < dsSanPham.size(); i++) {
-            if ((int) dsSanPham.get(i)[0] == maSP) {
+            if (dsSanPham.get(i).maSP == maSP) {
                 return i;
             }
         }
         return -1;
+    }
+
+    /** Đổi mã lỗi MySQL thành thông báo tiếng Việt dễ hiểu. */
+    private void xuLyLoiSQL(SQLException ex, String thaoTac) {
+        switch (ex.getErrorCode()) {
+            case 1062:
+                canhBao("Sản phẩm đã có trong hóa đơn, hãy dùng \"Cập nhật SL\".");
+                break;
+            case 1451:
+                canhBao("Dữ liệu đang được bảng khác sử dụng, không thể xóa.");
+                break;
+            default:
+                baoLoi("Lỗi khi " + thaoTac.toLowerCase() + ": " + ex.getMessage());
+        }
+    }
+
+    private void canhBao(String msg) {
+        JOptionPane.showMessageDialog(this, msg, "Thông báo", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void baoLoi(String msg) {
+        JOptionPane.showMessageDialog(this, msg, "Lỗi", JOptionPane.ERROR_MESSAGE);
     }
 
     private static String formatMoney(long amount) {
