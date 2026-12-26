@@ -50,7 +50,7 @@ import javax.swing.table.JTableHeader;
  * Chứa toàn bộ phần làm đẹp giao diện FlatLaf, bố cục 16:9, badge trạng thái
  * và thanh tồn kho cho {@link FormChiTietHoaDon}.
  */
-public final class FormChiTietHoaDonStyle {
+public final class CTHD_UI {
 
     private static final Color BG_CANVAS      = new Color(0xF1F5F9);
     private static final Color BORDER_SOFT    = new Color(0xE2E8F0);
@@ -63,7 +63,7 @@ public final class FormChiTietHoaDonStyle {
     private static final Color WARNING        = new Color(0xB45309);
     private static final Color DANGER         = new Color(0xB91C1C);
 
-    private FormChiTietHoaDonStyle() {}
+    private CTHD_UI() {}
 
     /** Hai nhãn giá trị được dựng bên trong jPanel2 và jPanel3. */
     public static final class PriceLabels {
