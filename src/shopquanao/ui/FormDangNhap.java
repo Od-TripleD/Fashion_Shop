@@ -277,10 +277,9 @@ public class FormDangNhap extends javax.swing.JFrame {
             return;
         }
 
-        FormMain main = new FormMain();
-        main.setTitle("Quản lý Shop Quần Áo - Xin chào " + tk.getHoTen());
-        main.setVisible(true);
+        new FormMain().setVisible(true);
         dispose();
+
     }
 
     private void btnThoatActionPerformed(java.awt.event.ActionEvent evt) {
