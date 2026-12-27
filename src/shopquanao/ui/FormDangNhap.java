@@ -254,11 +254,11 @@ public class FormDangNhap extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void chkHienMatKhauActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_chkHienMatKhauActionPerformed
+    private void chkHienMatKhauActionPerformed(java.awt.event.ActionEvent evt) {
         txtMatKhau.setEchoChar(chkHienMatKhau.isSelected() ? (char) 0 : defaultEcho);
-    }// GEN-LAST:event_chkHienMatKhauActionPerformed
+    }
 
-    private void btnDangNhapActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_btnDangNhapActionPerformed
+    private void btnDangNhapActionPerformed(java.awt.event.ActionEvent evt) {
         String user = txtTaiKhoan.getText().trim();
         String pass = new String(txtMatKhau.getPassword());
 
@@ -281,11 +281,11 @@ public class FormDangNhap extends javax.swing.JFrame {
         main.setTitle("Quản lý Shop Quần Áo - Xin chào " + tk.getHoTen());
         main.setVisible(true);
         dispose();
-    }// GEN-LAST:event_btnDangNhapActionPerformed
+    }
 
-    private void btnThoatActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_btnThoatActionPerformed
+    private void btnThoatActionPerformed(java.awt.event.ActionEvent evt) {
         System.exit(0);
-    }// GEN-LAST:event_btnThoatActionPerformed
+    }
 
     public static void main(String[] args) {
         FlatLightLaf.setup();
