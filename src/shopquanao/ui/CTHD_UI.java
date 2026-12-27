@@ -19,6 +19,8 @@ import java.awt.RenderingHints;
 import java.awt.geom.Arc2D;
 import java.awt.geom.GeneralPath;
 import java.util.logging.Level;
+import java.lang.reflect.Field;
+import java.util.WeakHashMap;
 import java.util.logging.Logger;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -64,6 +66,78 @@ public final class CTHD_UI {
     private static final Color DANGER         = new Color(0xB91C1C);
 
     private CTHD_UI() {}
+
+    private static final WeakHashMap<JFrame, PriceLabels> PRICE_LABELS = new WeakHashMap<>();
+
+    /**
+     * Cách gọi gọn nhất trong FormChiTietHoaDon: chỉ cần đúng 1 dòng {@code CTHD_UI.apply(this);}.
+     * Tự động đọc các biến giao diện do NetBeans Design sinh ra.
+     */
+    @SuppressWarnings("unchecked")
+    public static PriceLabels apply(FormChiTietHoaDon form) {
+        PriceLabels labels = apply(
+                form,
+                getField(form, "pnlHeader", JPanel.class),
+                getField(form, "pnlLogo", JPanel.class),
+                getField(form, "jLabel1", JLabel.class),
+                getField(form, "lblTrangThai", JLabel.class),
+                getField(form, "lblThongTinPhu", JLabel.class),
+                getField(form, "cboHoaDon", JComboBox.class),
+                getField(form, "jPanel1", JPanel.class),
+                getField(form, "lblListTitle", JLabel.class),
+                getField(form, "lblSoDong", JLabel.class),
+                getField(form, "txtTimKiem", JTextField.class),
+                getField(form, "jScrollPane1", JScrollPane.class),
+                getField(form, "tblChiTiet", JTable.class),
+                getField(form, "lblTongSoLuong", JLabel.class),
+                getField(form, "lblCapTong", JLabel.class),
+                getField(form, "lblTongTien", JLabel.class),
+                getField(form, "pnlEditorCard", JPanel.class),
+                getField(form, "lblEditorTitle", JLabel.class),
+                getField(form, "jLabel2", JLabel.class),
+                getField(form, "cboSanPham", JComboBox.class),
+                getField(form, "lblStockCap", JLabel.class),
+                getField(form, "lblTonKho", JLabel.class),
+                getField(form, "pgbTonKho", JProgressBar.class),
+                getField(form, "jLabel3", JLabel.class),
+                getField(form, "btnTru1", JButton.class),
+                getField(form, "txtSoLuong", JTextField.class),
+                getField(form, "btnCong", JButton.class),
+                getField(form, "jPanel2", JPanel.class),
+                getField(form, "jPanel3", JPanel.class),
+                getField(form, "btnThem", JButton.class),
+                getField(form, "btnSua", JButton.class),
+                getField(form, "btnLamMoi", JButton.class),
+                getField(form, "btnXoa", JButton.class));
+        PRICE_LABELS.put(form, labels);
+        return labels;
+    }
+
+    /** Cập nhật chữ ô Đơn giá trên form (dùng khi gọi {@code CTHD_UI.apply(this);}). */
+    public static void setDonGia(JFrame form, String text) {
+        PriceLabels labels = PRICE_LABELS.get(form);
+        if (labels != null) {
+            labels.lblDonGiaVal.setText(text);
+        }
+    }
+
+    /** Cập nhật chữ ô Thành tiền trên form (dùng khi gọi {@code CTHD_UI.apply(this);}). */
+    public static void setThanhTien(JFrame form, String text) {
+        PriceLabels labels = PRICE_LABELS.get(form);
+        if (labels != null) {
+            labels.lblThanhTienVal.setText(text);
+        }
+    }
+
+    private static <T> T getField(Object obj, String fieldName, Class<T> type) {
+        try {
+            Field f = obj.getClass().getDeclaredField(fieldName);
+            f.setAccessible(true);
+            return type.cast(f.get(obj));
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException("Không tìm thấy biến giao diện: " + fieldName, ex);
+        }
+    }
 
     /** Hai nhãn giá trị được dựng bên trong jPanel2 và jPanel3. */
     public static final class PriceLabels {
