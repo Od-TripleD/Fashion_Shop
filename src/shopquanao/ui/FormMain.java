@@ -39,14 +39,14 @@ public class FormMain extends JFrame {
 
     private static final Logger logger = Logger.getLogger(FormMain.class.getName());
 
-    private static final Color BG_CANVAS      = new Color(0xF1F5F9);
-    private static final Color TEXT_PRIMARY   = new Color(0x0F172A);
-    private static final Color TEXT_SECTION   = new Color(0x334155);
+    private static final Color BG_CANVAS = new Color(0xF1F5F9);
+    private static final Color TEXT_PRIMARY = new Color(0x0F172A);
+    private static final Color TEXT_SECTION = new Color(0x334155);
     private static final Color TEXT_SECONDARY = new Color(0x475569);
-    private static final Color PRIMARY        = new Color(0x2563EB);
-    private static final Color PRIMARY_HOVER  = new Color(0x1D4ED8);
-    private static final Color SUCCESS        = new Color(0x15803D);
-    private static final Color WARNING        = new Color(0xB45309);
+    private static final Color PRIMARY = new Color(0x2563EB);
+    private static final Color PRIMARY_HOVER = new Color(0x1D4ED8);
+    private static final Color SUCCESS = new Color(0x15803D);
+    private static final Color WARNING = new Color(0xB45309);
 
     public FormMain() {
         setTitle("Quản lý Shop Quần Áo");
@@ -84,8 +84,24 @@ public class FormMain extends JFrame {
         mnuQuanLy.add(miChiTiet);
 
         JMenu mnuHeThong = new JMenu("Hệ thống");
+        JMenuItem miDangXuat = new JMenuItem("Đăng xuất");
         JMenuItem miThoat = new JMenuItem("Thoát");
+
+        miDangXuat.addActionListener(e -> {
+            int chon = JOptionPane.showConfirmDialog(
+                    this,
+                    "Bạn có chắc chắn muốn đăng xuất?",
+                    "Xác nhận đăng xuất",
+                    JOptionPane.YES_NO_OPTION);
+            if (chon == JOptionPane.YES_OPTION) {
+                new FormDangNhap().setVisible(true);
+                dispose();
+            }
+        });
         miThoat.addActionListener(e -> System.exit(0));
+
+        mnuHeThong.add(miDangXuat);
+        mnuHeThong.addSeparator();
         mnuHeThong.add(miThoat);
 
         bar.add(mnuQuanLy);
@@ -192,8 +208,8 @@ public class FormMain extends JFrame {
     }
 
     private JPanel taoTheChucNang(String title, String desc, NavIcon.Kind iconKind,
-                                  boolean sanSang, boolean noiBat, Runnable action) {
-        String baseStyle  = "arc: 18; background: #FFFFFF; border: 1,1,1,1,#E2E8F0,1,18";
+            boolean sanSang, boolean noiBat, Runnable action) {
+        String baseStyle = "arc: 18; background: #FFFFFF; border: 1,1,1,1,#E2E8F0,1,18";
         String hoverStyle = "arc: 18; background: #FFFFFF; border: 1,1,1,1,#93C5FD,1,18";
 
         JPanel card = new JPanel(new BorderLayout());
@@ -260,14 +276,14 @@ public class FormMain extends JFrame {
             btnMo.setBorderPainted(false);
             btnMo.putClientProperty("FlatLaf.style",
                     "arc: 12; background: #2563EB; foreground: #FFFFFF; borderWidth: 0; "
-                  + "hoverBackground: #1D4ED8; pressedBackground: #1E40AF; focusedBackground: #2563EB");
+                    + "hoverBackground: #1D4ED8; pressedBackground: #1E40AF; focusedBackground: #2563EB");
         } else {
             btnMo.setBackground(new Color(0xF8FAFC));
             btnMo.setForeground(TEXT_SECONDARY);
             btnMo.setBorderPainted(true);
             btnMo.putClientProperty("FlatLaf.style",
                     "arc: 12; background: #F8FAFC; foreground: #475569; borderColor: #CBD5E1; "
-                  + "hoverBackground: #F1F5F9; pressedBackground: #E2E8F0");
+                    + "hoverBackground: #F1F5F9; pressedBackground: #E2E8F0");
         }
         btnMo.addActionListener(e -> action.run());
 
@@ -279,20 +295,26 @@ public class FormMain extends JFrame {
             @Override
             public void mouseEntered(MouseEvent e) {
                 card.putClientProperty("FlatLaf.style", hoverStyle);
-                if (sanSang && e.getSource() == btnMo) btnMo.setBackground(PRIMARY_HOVER);
+                if (sanSang && e.getSource() == btnMo) {
+                    btnMo.setBackground(PRIMARY_HOVER);
+                }
                 card.repaint();
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
                 card.putClientProperty("FlatLaf.style", baseStyle);
-                if (sanSang && e.getSource() == btnMo) btnMo.setBackground(PRIMARY);
+                if (sanSang && e.getSource() == btnMo) {
+                    btnMo.setBackground(PRIMARY);
+                }
                 card.repaint();
             }
 
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getSource() != btnMo) action.run();
+                if (e.getSource() != btnMo) {
+                    action.run();
+                }
             }
         };
         card.addMouseListener(hoverAndClick);
@@ -331,7 +353,10 @@ public class FormMain extends JFrame {
     }
 
     private static class NavIcon implements Icon {
-        enum Kind { SHOP, TAG, USER, BOX, DOC, LIST }
+
+        enum Kind {
+            SHOP, TAG, USER, BOX, DOC, LIST
+        }
         private final Kind kind;
         private final Color color;
         private final int size;
@@ -342,8 +367,15 @@ public class FormMain extends JFrame {
             this.size = size;
         }
 
-        @Override public int getIconWidth() { return size; }
-        @Override public int getIconHeight() { return size; }
+        @Override
+        public int getIconWidth() {
+            return size;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return size;
+        }
 
         @Override
         public void paintIcon(Component c, Graphics g, int x, int y) {
@@ -400,6 +432,6 @@ public class FormMain extends JFrame {
         } catch (Exception ex) {
             logger.log(Level.INFO, "Chưa thêm FlatLaf JAR, dùng giao diện mặc định.");
         }
-        java.awt.EventQueue.invokeLater(() -> new FormMain().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new FormDangNhap().setVisible(true));
     }
 }
