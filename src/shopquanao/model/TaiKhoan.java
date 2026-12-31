@@ -3,15 +3,13 @@ package shopquanao.model;
 public class TaiKhoan {
     private String tenDangNhap;
     private String matKhau;
-    private String hoTen;
 
     public TaiKhoan() {
     }
 
-    public TaiKhoan(String tenDangNhap, String matKhau, String hoTen) {
+    public TaiKhoan(String tenDangNhap, String matKhau) {
         this.tenDangNhap = tenDangNhap;
         this.matKhau = matKhau;
-        this.hoTen = hoTen;
     }
 
     public String getTenDangNhap() {
@@ -28,13 +26,5 @@ public class TaiKhoan {
 
     public void setMatKhau(String matKhau) {
         this.matKhau = matKhau;
-    }
-
-    public String getHoTen() {
-        return hoTen;
-    }
-
-    public void setHoTen(String hoTen) {
-        this.hoTen = hoTen;
     }
 }

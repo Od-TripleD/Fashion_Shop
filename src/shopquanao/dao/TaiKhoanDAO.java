@@ -25,10 +25,9 @@ public class TaiKhoanDAO {
     }
 
     public TaiKhoan dangNhap(String tenDangNhap, String matKhau) {
-        String sql = "SELECT TenDangNhap, HoTen FROM TaiKhoan "
+        String sql = "SELECT TenDangNhap FROM TaiKhoan "
                    + "WHERE TenDangNhap = ? AND MatKhau = ?";
 
-        // TODO: Đổi DBConnection.getConnection() theo đúng tên hàm của bạn
         try (Connection conn = DBConnect.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -39,7 +38,6 @@ public class TaiKhoanDAO {
                 if (rs.next()) {
                     TaiKhoan tk = new TaiKhoan();
                     tk.setTenDangNhap(rs.getString("TenDangNhap"));
-                    tk.setHoTen(rs.getString("HoTen"));
                     return tk;
                 }
             }
