@@ -69,57 +69,42 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 import javax.swing.text.JTextComponent;
 
-/**
- * Toàn bộ phần "làm đẹp" giao diện bằng Swing/Java2D thuần (không thư viện
- * ngoài).
- *
- * Tính năng nổi bật: - Đổ bóng mềm đa lớp cho thẻ trắng (card) & nút bấm chính.
- * - Ô nhập / Combobox bo góc chuẩn HiDPI (không bị vạch | ở mép trái), có vòng
- * sáng focus mềm, placeholder mờ và icon vector bên trái (vd: kính lúp ở ô Tìm
- * tên). - Icon vector sắc nét vẽ bằng Java2D cho nút bấm, tiêu đề và logo cửa
- * sổ. - Bảng dữ liệu hiện đại: hover dòng mượt, huy hiệu (pill badge) màu
- * pastel cho Tồn kho & Kích cỡ, thanh cuộn mảnh bo tròn, header sạch.
- */
 public final class GiaoDienFormSanPham {
 
     private GiaoDienFormSanPham() {
     }
 
-    // ===================== BẢNG MÀU =====================
-    public static final Color NEN = new Color(241, 245, 249);          // nền cửa sổ (Slate 100)
-    public static final Color THE = Color.WHITE;                       // nền thẻ (card)
-    public static final Color VIEN_THE = new Color(226, 232, 240);     // viền thẻ / đường kẻ (Slate 200)
-    public static final Color VIEN_NHAP = new Color(203, 213, 225);    // viền ô nhập (Slate 300)
-    public static final Color CHU = new Color(15, 23, 42);             // chữ chính (Slate 900)
-    public static final Color CHU_PHU = new Color(100, 116, 139);      // chữ phụ (Slate 500)
-    public static final Color CHU_GOI_Y = new Color(148, 163, 184);    // placeholder (Slate 400)
+    public static final Color NEN = new Color(241, 245, 249);
+    public static final Color THE = Color.WHITE;
+    public static final Color VIEN_THE = new Color(226, 232, 240);
+    public static final Color VIEN_NHAP = new Color(203, 213, 225);
+    public static final Color CHU = new Color(15, 23, 42);
+    public static final Color CHU_PHU = new Color(100, 116, 139);
+    public static final Color CHU_GOI_Y = new Color(148, 163, 184);
 
-    public static final Color CHINH = new Color(37, 99, 235);          // xanh nhấn (Blue 600)
-    public static final Color CHINH_NHAT = new Color(219, 234, 254);   // nền chọn (Blue 100)
-    public static final Color CHINH_DAM = new Color(30, 64, 175);      // chữ chọn (Blue 800)
-    public static final Color VONG_FOCUS = new Color(37, 99, 235, 38); // vòng sáng quanh ô focus
+    public static final Color CHINH = new Color(37, 99, 235);
+    public static final Color CHINH_NHAT = new Color(219, 234, 254);
+    public static final Color CHINH_DAM = new Color(30, 64, 175);
+    public static final Color VONG_FOCUS = new Color(37, 99, 235, 38);
 
-    public static final Color SOC = new Color(248, 250, 252);          // dòng chẵn / header bảng
-    public static final Color HOVER_DONG = new Color(239, 246, 255);   // nền dòng khi rê chuột
-    public static final Color DONG_CANH_BAO = new Color(255, 247, 247);// nền dịu cho dòng tồn thấp
+    public static final Color SOC = new Color(248, 250, 252);
+    public static final Color HOVER_DONG = new Color(239, 246, 255);
+    public static final Color DONG_CANH_BAO = new Color(255, 247, 247);
 
-    public static final Color DO_NHAT = new Color(254, 226, 226);      // badge đỏ nhạt
-    public static final Color DO_DAM = new Color(185, 28, 28);         // badge đỏ đậm
-    public static final Color VANG_NHAT = new Color(254, 243, 199);    // badge vàng nhạt
-    public static final Color VANG_DAM = new Color(180, 83, 9);        // badge vàng đậm
-    public static final Color XANH_LA_NHAT = new Color(220, 252, 231); // badge xanh lá nhạt
-    public static final Color XANH_LA_DAM = new Color(21, 128, 61);    // badge xanh lá đậm
-    public static final Color XAM_NHAT = new Color(241, 245, 249);     // badge kích cỡ
+    public static final Color DO_NHAT = new Color(254, 226, 226);
+    public static final Color DO_DAM = new Color(185, 28, 28);
+    public static final Color VANG_NHAT = new Color(254, 243, 199);
+    public static final Color VANG_DAM = new Color(180, 83, 9);
+    public static final Color XANH_LA_NHAT = new Color(220, 252, 231);
+    public static final Color XANH_LA_DAM = new Color(21, 128, 61);
+    public static final Color XAM_NHAT = new Color(241, 245, 249);
 
-    // Đường kính cung bo góc (px). Bán kính thực = giá trị / 2
     static final int GOC_NHAP = 10;
     static final int GOC_NUT = 10;
     static final int GOC_THE = 14;
 
-    // Khoảng thụt ngoài (logical px) để viền & vòng sáng focus nằm gọn trong clip, sạch trên HiDPI
     static final float LE_NGOAI_NHAP = 2.0f;
 
-    // Khóa client property dùng nội bộ
     private static final String KEY_GOI_Y = "gd.goiY";
     private static final String KEY_ICON_TRAI = "gd.iconTrai";
     private static final String KEY_DONG_HOVER = "gd.dongHover";
@@ -127,12 +112,10 @@ public final class GiaoDienFormSanPham {
     private static final String TEN_FONT = chonFont();
     private static boolean daCaiDat = false;
 
-    // ===================== DANH SÁCH ICON VECTOR =====================
     public enum BieuTuong {
         THEM, SUA, XOA, LAM_MOI, TIM, DAT_LAI, CUA_HANG
     }
 
-    // ===================== FONT =====================
     private static String chonFont() {
         String[] uuTien = {"Segoe UI", "Helvetica Neue", "Roboto", "Ubuntu", "Noto Sans", "DejaVu Sans"};
         Set<String> coSan = new HashSet<>(Arrays.asList(
@@ -149,11 +132,6 @@ public final class GiaoDienFormSanPham {
         return new Font(TEN_FONT, kieu, co);
     }
 
-    // ===================== CÀI ĐẶT TOÀN CỤC =====================
-    /**
-     * Gọi 1 lần TRƯỚC khi tạo bất kỳ component nào của form (đầu constructor,
-     * trước initComponents()).
-     */
     public static void caiDat() {
         if (daCaiDat) {
             return;
@@ -163,7 +141,7 @@ public final class GiaoDienFormSanPham {
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
         } catch (Exception ex) {
-            // bỏ qua, giữ L&F hiện tại nếu không đổi được
+
         }
 
         javax.swing.UIDefaults macDinh = UIManager.getLookAndFeelDefaults();
@@ -174,7 +152,6 @@ public final class GiaoDienFormSanPham {
         }
         UIManager.put("Button.font", new FontUIResource(font(Font.BOLD, 13)));
 
-        // Màu chung
         UIManager.put("Label.foreground", new ColorUIResource(CHU));
         UIManager.put("Panel.background", new ColorUIResource(THE));
         UIManager.put("OptionPane.background", new ColorUIResource(THE));
@@ -194,40 +171,28 @@ public final class GiaoDienFormSanPham {
         UIManager.put("TextField.border",
                 new BorderUIResource(new VienBo(GOC_NHAP, new Insets(8, 12, 8, 12), LE_NGOAI_NHAP)));
 
-        // Việt hóa nút JOptionPane
         UIManager.put("OptionPane.yesButtonText", "Có");
         UIManager.put("OptionPane.noButtonText", "Không");
         UIManager.put("OptionPane.cancelButtonText", "Hủy");
         UIManager.put("OptionPane.okButtonText", "Đồng ý");
 
-        // Đăng ký các lớp vẽ riêng
         UIManager.put("ButtonUI", KieuNut.class.getName());
         UIManager.put("TextFieldUI", KieuONhap.class.getName());
         UIManager.put("ComboBoxUI", KieuHopChon.class.getName());
         UIManager.put("ScrollBarUI", KieuThanhCuon.class.getName());
     }
 
-    // ===================== TIỆN ÍCH CÔNG KHAI CHO FORM =====================
-    /**
-     * Đặt chữ gợi ý mờ (placeholder) cho ô nhập.
-     */
     public static void datGoiY(JTextField o, String goiY) {
         o.putClientProperty(KEY_GOI_Y, goiY);
         o.repaint();
     }
 
-    /**
-     * Đặt icon vector ở mép trái ô nhập (vd: kính lúp cho ô tìm kiếm).
-     */
     public static void datIconTrai(JTextField o, BieuTuong loai) {
         o.putClientProperty(KEY_ICON_TRAI, loai);
         o.setBorder(new VienBo(GOC_NHAP, new Insets(8, 34, 8, 12), LE_NGOAI_NHAP));
         o.repaint();
     }
 
-    /**
-     * Gắn icon vector cho nút bấm, tự chọn màu tương phản với nền nút.
-     */
     public static void ganIcon(AbstractButton nut, BieuTuong loai) {
         boolean laNutVien = nut.getBackground() instanceof UIResource;
         Color mau = laNutVien ? CHU_PHU : Color.WHITE;
@@ -235,9 +200,6 @@ public final class GiaoDienFormSanPham {
         nut.setIconTextGap(7);
     }
 
-    /**
-     * Tạo badge dạng viên thuốc cho nhãn thống kê (vd: "Tổng số: 24 sản phẩm").
-     */
     public static void nhanThongKe(JLabel lbl) {
         lbl.setOpaque(false);
         lbl.setFont(font(Font.BOLD, 12));
@@ -262,10 +224,6 @@ public final class GiaoDienFormSanPham {
         });
     }
 
-    /**
-     * Tạo logo ứng dụng sắc nét 64x64 thay cho biểu tượng tách cà phê mặc định
-     * của Java.
-     */
     public static BufferedImage taoLogoUngDung() {
         int s = 64;
         BufferedImage img = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
@@ -279,9 +237,6 @@ public final class GiaoDienFormSanPham {
         return img;
     }
 
-    /**
-     * Tạo Icon vector sắc nét trên mọi mức scale HiDPI.
-     */
     public static Icon taoIcon(final BieuTuong loai, final int kichThuoc, final Color mau) {
         return new Icon() {
             @Override
@@ -364,7 +319,7 @@ public final class GiaoDienFormSanPham {
                 break;
 
             case CUA_HANG: {
-                // Túi mua sắm tối giản
+
                 g2.draw(new RoundRectangle2D.Float(s * 0.16f, s * 0.32f, s * 0.68f, s * 0.54f,
                         s * 0.14f, s * 0.14f));
                 g2.draw(new java.awt.geom.Arc2D.Float(s * 0.33f, s * 0.14f, s * 0.34f, s * 0.34f,
@@ -374,7 +329,6 @@ public final class GiaoDienFormSanPham {
         }
     }
 
-    // ===================== TIỆN ÍCH VẼ =====================
     private static Color toiMau(Color c, double heSo) {
         return new Color((int) (c.getRed() * heSo), (int) (c.getGreen() * heSo), (int) (c.getBlue() * heSo));
     }
@@ -415,7 +369,6 @@ public final class GiaoDienFormSanPham {
         return f != null && SwingUtilities.isDescendingFrom(f, c);
     }
 
-    // ===================== VIỀN BO GÓC (CÓ FOCUS HALO MỀM) =====================
     public static class VienBo extends AbstractBorder {
 
         private final int goc;
@@ -447,7 +400,6 @@ public final class GiaoDienFormSanPham {
                 float vw = Math.max(0, w - 2 * leNgoai);
                 float vh = Math.max(0, h - 2 * leNgoai);
 
-                // Vòng sáng xanh rất dịu bao ngoài khi đang focus (giống focus ring của web)
                 if (focus && leNgoai >= 1.5f) {
                     veVienBo(g2, x, y, w, h, goc + 3, leNgoai + 0.5f, VONG_FOCUS);
                 }
@@ -471,7 +423,6 @@ public final class GiaoDienFormSanPham {
         }
     }
 
-    // ===================== NÚT BẤM =====================
     public static class KieuNut extends BasicButtonUI {
 
         public static ComponentUI createUI(JComponent c) {
@@ -513,7 +464,6 @@ public final class GiaoDienFormSanPham {
                 int h = c.getHeight();
                 boolean vien = laNutVien(b);
 
-                // Bóng nhẹ phía dưới nút đặc để có độ nổi
                 if (!vien && b.isEnabled() && !m.isPressed()) {
                     Color goc = b.getBackground();
                     g2.setColor(new Color(goc.getRed(), goc.getGreen(), goc.getBlue(), m.isRollover() ? 55 : 35));
@@ -564,7 +514,6 @@ public final class GiaoDienFormSanPham {
         }
     }
 
-    // ===================== Ô NHẬP LIỆU =====================
     public static class KieuONhap extends BasicTextFieldUI {
 
         private final FocusListener veLaiKhiDoiFocus = new FocusAdapter() {
@@ -622,14 +571,12 @@ public final class GiaoDienFormSanPham {
             try {
                 khuRangCua(g2);
 
-                // Icon vector bên trái (vd: kính lúp ở ô tìm kiếm)
                 Object iconObj = o.getClientProperty(KEY_ICON_TRAI);
                 if (iconObj instanceof BieuTuong) {
                     Icon ic = taoIcon((BieuTuong) iconObj, 14, CHU_GOI_Y);
                     ic.paintIcon(o, g2, 13, (o.getHeight() - 14) / 2);
                 }
 
-                // Placeholder mờ khi ô trống
                 Object goiYObj = o.getClientProperty(KEY_GOI_Y);
                 if (goiYObj instanceof String && o.getText().isEmpty()) {
                     String goiY = (String) goiYObj;
@@ -671,9 +618,6 @@ public final class GiaoDienFormSanPham {
         }
     }
 
-    /**
-     * Tạo kiểu cho ô nhập nhiều dòng (JTextArea nằm trong JScrollPane).
-     */
     public static void oNhapNhieuDong(JScrollPane cuon, JTextArea vung) {
         cuon.setBorder(new VienBo(GOC_NHAP, new Insets(2, 2, 2, 2), LE_NGOAI_NHAP));
         cuon.getViewport().setBackground(THE);
@@ -694,7 +638,6 @@ public final class GiaoDienFormSanPham {
         });
     }
 
-    // ===================== HỘP CHỌN (COMBOBOX) =====================
     public static class KieuHopChon extends BasicComboBoxUI {
 
         private final FocusListener veLaiKhiDoiFocus = new FocusAdapter() {
@@ -823,7 +766,6 @@ public final class GiaoDienFormSanPham {
         }
     }
 
-    // ===================== THANH CUỘN MẢNH =====================
     public static class KieuThanhCuon extends BasicScrollBarUI {
 
         public static ComponentUI createUI(JComponent c) {
@@ -881,7 +823,6 @@ public final class GiaoDienFormSanPham {
         }
     }
 
-    // ===================== THẺ (CARD CÓ ĐỔ BÓNG MỀM) & TIÊU ĐỀ =====================
     public static class KieuThe extends BasicPanelUI {
 
         @Override
@@ -891,7 +832,7 @@ public final class GiaoDienFormSanPham {
                 khuRangCua(g2);
                 int w = c.getWidth();
                 int h = c.getHeight();
-                // Đổ bóng 3 lớp siêu mềm nằm gọn trong khung panel
+
                 g2.setColor(new Color(15, 23, 42, 6));
                 g2.fill(new RoundRectangle2D.Float(0, 3, w, h - 3, GOC_THE + 2, GOC_THE + 2));
                 g2.setColor(new Color(15, 23, 42, 9));
@@ -899,7 +840,6 @@ public final class GiaoDienFormSanPham {
                 g2.setColor(new Color(15, 23, 42, 12));
                 g2.fill(new RoundRectangle2D.Float(1, 1, w - 2, h - 3, GOC_THE, GOC_THE));
 
-                // Nền trắng & viền mảnh của thẻ
                 g2.setColor(c.getBackground());
                 g2.fill(new RoundRectangle2D.Float(1f, 0.5f, w - 2f, h - 3.5f, GOC_THE - 1, GOC_THE - 1));
                 veVienBo(g2, 1f, 0f, w - 2f, h - 3f, GOC_THE, doDay(g2, 1), VIEN_THE);
@@ -921,13 +861,11 @@ public final class GiaoDienFormSanPham {
                 g2.setPaint(new GradientPaint(0, 0, c.getBackground(), w, 0, CHINH));
                 g2.fillRect(0, 0, w, h);
 
-                // Họa tiết vòng tròn mờ tạo chiều sâu hiện đại bên phải header
                 g2.setColor(new Color(255, 255, 255, 16));
                 g2.fill(new Ellipse2D.Float(w - 190, -75, 210, 210));
                 g2.setColor(new Color(255, 255, 255, 11));
                 g2.fill(new Ellipse2D.Float(w - 310, 15, 150, 150));
 
-                // Vạch nhấn sáng dưới đáy header
                 g2.setColor(new Color(56, 189, 248));
                 g2.fillRect(0, h - 3, w, 3);
             } finally {
@@ -947,9 +885,6 @@ public final class GiaoDienFormSanPham {
         p.setUI(new KieuTieuDe());
     }
 
-    /**
-     * Phiên bản nâng cao: gắn thêm logo túi hàng vector cạnh tiêu đề.
-     */
     public static void tieuDe(JPanel p, JLabel lblTieuDe) {
         tieuDe(p);
         lblTieuDe.setFont(font(Font.BOLD, 21));
@@ -957,7 +892,6 @@ public final class GiaoDienFormSanPham {
         lblTieuDe.setIconTextGap(12);
     }
 
-    // ===================== KHUNG CUỘN BO GÓC =====================
     public static class KhungCuon extends JScrollPane {
 
         private static final long serialVersionUID = 1L;
@@ -985,21 +919,10 @@ public final class GiaoDienFormSanPham {
         }
     }
 
-    // ===================== BẢNG (HOVER + BADGE TỒN KHO & KÍCH CỠ) =====================
-    /**
-     * Giữ tương thích ngược nếu gọi không truyền cột kích cỡ.
-     */
     public static void caiDatBang(JTable bang, int[] canLe, int cotTonKho, int nguongTonThap) {
         caiDatBang(bang, canLe, cotTonKho, nguongTonThap, -1);
     }
 
-    /**
-     * @param canLe căn lề từng cột theo thứ tự cột của model
-     * @param cotTonKho chỉ số cột "Tồn kho" trong model
-     * @param nguongTonThap tồn kho < mức này sẽ hiện badge đỏ + nền dòng hồng
-     * nhạt @param cotKichCo chỉ số cột "Kích
-     * cỡ" để vẽ badge xám nhạt (-1 để tắt)
-     */
     public static void caiDatBang(final JTable bang, int[] canLe, int cotTonKho,
             int nguongTonThap, int cotKichCo) {
         bang.setBackground(THE);
@@ -1008,7 +931,6 @@ public final class GiaoDienFormSanPham {
         bang.setSelectionForeground(CHINH_DAM);
         bang.putClientProperty(KEY_DONG_HOVER, -1);
 
-        // Hiệu ứng rê chuột (hover) mượt theo từng dòng
         bang.addMouseMotionListener(new MouseMotionAdapter() {
             @Override
             public void mouseMoved(MouseEvent e) {
@@ -1130,7 +1052,6 @@ public final class GiaoDienFormSanPham {
             nenBadge = null;
             chuBadge = null;
 
-            // Vẽ huy hiệu (pill badge) cho cột Tồn kho
             if (cotModel == cotTonKho && giaTri != null) {
                 textBadge = String.valueOf(giaTri);
                 if (ton != null && ton < nguongTonThap) {
@@ -1145,7 +1066,7 @@ public final class GiaoDienFormSanPham {
                 }
                 setText("");
             } else if (cotModel == cotKichCo && giaTri != null && !String.valueOf(giaTri).trim().isEmpty()) {
-                // Vẽ huy hiệu nhỏ gọn cho cột Kích cỡ
+
                 textBadge = String.valueOf(giaTri).trim();
                 nenBadge = duocChon ? Color.WHITE : XAM_NHAT;
                 chuBadge = CHU;

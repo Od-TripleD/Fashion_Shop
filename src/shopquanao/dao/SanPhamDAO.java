@@ -33,7 +33,7 @@ public class SanPhamDAO {
                 ketQua.getString("TenLoai"),
                 ketQua.getString("Size"),
                 ketQua.getString("MauSac"),
-                ketQua.getLong("GiaBan"), // DECIMAL -> getLong theo quy ước nhóm
+                ketQua.getLong("GiaBan"),
                 ketQua.getInt("SoLuongTon"),
                 ketQua.getString("MoTa"));
     }

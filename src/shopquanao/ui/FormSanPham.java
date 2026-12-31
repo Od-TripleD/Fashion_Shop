@@ -26,22 +26,21 @@ public class FormSanPham extends javax.swing.JFrame {
     private List<SanPham> dsHienTai = new ArrayList<>();
     private DefaultTableModel tableModel;
 
-    private static final int COT_KICH_CO = 3;       // chỉ số cột "Kích cỡ" trong model
-    private static final int COT_TON_KHO = 6;       // chỉ số cột "Tồn kho" trong model
-    private static final int NGUONG_TON_THAP = 10;  // tồn kho < 10 thì tô đỏ cả dòng
+    private static final int COT_KICH_CO = 3;      
+    private static final int COT_TON_KHO = 6;       
+    private static final int NGUONG_TON_THAP = 10;  
 
     /**
      * Creates new form FormSanPham
      */
     public FormSanPham() {
-        GiaoDienFormSanPham.caiDat();      // PHẢI đứng trước initComponents(): UI chỉ được gán lúc component được tạo
+        GiaoDienFormSanPham.caiDat();      
         initComponents();
-        lamDepGiaoDien();       // thẻ, tiêu đề gradient, ô mô tả (những gì Design không vẽ được)
-        caiDatBang();           // lấy model từ Design + gắn renderer tô màu
-        napLoaiSanPham();       // nạp 2 combobox loại từ DB
-        taiDanhSach();          // nạp dữ liệu lên bảng
-        ganSuKienChonDong();    // sự kiện chọn dòng (không làm được bằng Design)
-        // Sự kiện nút/Enter đã gắn trong Design (tab Events) -> không gắn ở đây nữa
+        lamDepGiaoDien();       
+        caiDatBang();           
+        napLoaiSanPham();       
+        taiDanhSach();          
+        ganSuKienChonDong();    
     }
 
     /**
@@ -410,11 +409,6 @@ public class FormSanPham extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    // =====================================================================
-    // XỬ LÝ SỰ KIỆN — được gắn trong Design (chuột phải component > Events > Action)
-    // Mỗi handler chỉ chuyển lời gọi sang hàm nghiệp vụ bên dưới, không chứa logic.
-    // =====================================================================
-    // Dùng chung cho: nút "Tìm / Lọc" + Enter trong ô Tìm tên + Enter trong ô Giá từ + Enter trong ô Giá đến
     private void suKienLoc(java.awt.event.ActionEvent evt) {
         locSanPham();
     }
@@ -439,19 +433,14 @@ public class FormSanPham extends javax.swing.JFrame {
         lamMoiForm();
     }
 
-    /**
-     * Phần giao diện không làm được trong Design: bo góc, gradient, viền
-     * focus... (toàn bộ nằm ở GiaoDien).
-     */
     private void lamDepGiaoDien() {
-        setIconImage(GiaoDienFormSanPham.taoLogoUngDung());        // logo cửa sổ thay tách cà phê Java mặc định
-        getContentPane().setBackground(GiaoDienFormSanPham.NEN);   // nền cửa sổ để lộ ra quanh các "thẻ"
-        GiaoDienFormSanPham.tieuDe(pnlHeader, jLabel1);            // header gradient + họa tiết + icon túi hàng
-        GiaoDienFormSanPham.the(pnlForm);                          // thẻ trắng bo góc + đổ bóng mềm bên trái
-        GiaoDienFormSanPham.the(pnlFilter);                        // thẻ trắng bo góc + đổ bóng mềm chứa bộ lọc
-        GiaoDienFormSanPham.oNhapNhieuDong(jScrollPane1, txtMoTa); // ô Mô tả có viền bo + focus halo
-
-        // Placeholder gợi ý mờ cho các ô nhập
+        setIconImage(GiaoDienFormSanPham.taoLogoUngDung());        
+        getContentPane().setBackground(GiaoDienFormSanPham.NEN);   
+        GiaoDienFormSanPham.tieuDe(pnlHeader, jLabel1);            
+        GiaoDienFormSanPham.the(pnlForm);                          
+        GiaoDienFormSanPham.the(pnlFilter);                        
+        GiaoDienFormSanPham.oNhapNhieuDong(jScrollPane1, txtMoTa); 
+        
         GiaoDienFormSanPham.datGoiY(txtMaSP, "Tự động tạo");
         GiaoDienFormSanPham.datGoiY(txtTenSP, "Nhập tên sản phẩm...");
         GiaoDienFormSanPham.datGoiY(txtSize, "VD: S, M, L, XL");
@@ -463,7 +452,6 @@ public class FormSanPham extends javax.swing.JFrame {
         GiaoDienFormSanPham.datGoiY(txtGiaDen, "Đến (VNĐ)");
         GiaoDienFormSanPham.datIconTrai(txtTimKiem, GiaoDienFormSanPham.BieuTuong.TIM);
 
-        // Icon vector sắc nét cho các nút bấm
         GiaoDienFormSanPham.ganIcon(btnThem, GiaoDienFormSanPham.BieuTuong.THEM);
         GiaoDienFormSanPham.ganIcon(btnSua, GiaoDienFormSanPham.BieuTuong.SUA);
         GiaoDienFormSanPham.ganIcon(btnXoa, GiaoDienFormSanPham.BieuTuong.XOA);
@@ -471,21 +459,13 @@ public class FormSanPham extends javax.swing.JFrame {
         GiaoDienFormSanPham.ganIcon(btnLoc, GiaoDienFormSanPham.BieuTuong.TIM);
         GiaoDienFormSanPham.ganIcon(btnDatLai, GiaoDienFormSanPham.BieuTuong.DAT_LAI);
 
-        // đẩy nhãn "Mô tả" xuống 8px cho ngang dòng chữ đầu tiên của ô mô tả
         lblMoTa.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
-        GiaoDienFormSanPham.nhanThongKe(lblTongSP);                // badge thống kê dạng viên thuốc
+        GiaoDienFormSanPham.nhanThongKe(lblTongSP);               
     }
 
-    /**
-     * Bảng: cột, độ rộng, rowHeight, selectionMode, khóa sửa ô, khung lưới...
-     * đã nằm trong Design. Ở đây chỉ còn renderer (căn lề từng cột + tô đỏ dòng
-     * tồn kho thấp) vì Design không biểu diễn được.
-     */
     private void caiDatBang() {
-        // Lấy đúng model Design đã tạo; KHÔNG setModel mới vì sẽ làm mất cấu hình cột của Design
         tableModel = (DefaultTableModel) tblSanPham.getModel();
 
-        // Căn lề theo cột: 0 Mã | 1 Tên | 2 Loại | 3 Cỡ | 4 Màu | 5 Giá | 6 Tồn kho
         int[] canLe = {
             SwingConstants.CENTER, SwingConstants.CENTER, SwingConstants.CENTER, SwingConstants.CENTER,
             SwingConstants.CENTER, SwingConstants.CENTER, SwingConstants.CENTER
@@ -606,7 +586,7 @@ public class FormSanPham extends javax.swing.JFrame {
         txtGiaTu.setText("");
         txtGiaDen.setText("");
         if (cboLocLoai.getItemCount() > 0) {
-            cboLocLoai.setSelectedIndex(0); // về mục "Tất cả"
+            cboLocLoai.setSelectedIndex(0);
         }
         taiDanhSach();
     }
@@ -763,9 +743,7 @@ public class FormSanPham extends javax.swing.JFrame {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        // Look & Feel do GiaoDienFormSanPham.caiDat() thiết lập trong constructor, không cần đặt ở đây
-
-        /* Create and display the form */
+       /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new FormSanPham().setVisible(true));
     }
 
