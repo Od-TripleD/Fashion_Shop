@@ -77,7 +77,8 @@ public class SanPhamDAO {
 
         List<SanPham> danhSach = new ArrayList<>();
 
-        try (Connection conn = DBConnect.getConnection(); PreparedStatement pt = conn.prepareStatement(cauSQL.toString())) {
+        try (Connection conn = DBConnect.getConnection(); 
+             PreparedStatement pt = conn.prepareStatement(cauSQL.toString())) {
 
             for (int i = 0; i < thamSo.size(); i++) {
                 pt.setObject(i + 1, thamSo.get(i));
@@ -98,7 +99,9 @@ public class SanPhamDAO {
 
         List<MucLoai> danhSach = new ArrayList<>();
 
-        try (Connection conn = DBConnect.getConnection(); PreparedStatement pt = conn.prepareStatement(cauSQL); ResultSet rs = pt.executeQuery()) {
+        try (Connection conn = DBConnect.getConnection(); 
+             PreparedStatement pt = conn.prepareStatement(cauSQL); 
+             ResultSet rs = pt.executeQuery()) {
 
             while (rs.next()) {
                 danhSach.add(new MucLoai(
@@ -114,7 +117,8 @@ public class SanPhamDAO {
         String cauSQL = "INSERT INTO SanPham (TenSP, MaLoai, Size, MauSac, GiaBan, SoLuongTon, MoTa) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection conn = DBConnect.getConnection(); PreparedStatement ps = conn.prepareStatement(cauSQL)) {
+        try (Connection conn = DBConnect.getConnection(); 
+             PreparedStatement ps = conn.prepareStatement(cauSQL)) {
 
             ps.setString(1, sp.getTenSP());
             ps.setInt(2, sp.getMaLoai());
@@ -132,7 +136,8 @@ public class SanPhamDAO {
         String cauSQL = "UPDATE SanPham SET TenSP = ?, MaLoai = ?, Size = ?, MauSac = ?, "
                 + "GiaBan = ?, SoLuongTon = ?, MoTa = ? WHERE MaSP = ?";
 
-        try (Connection conn = DBConnect.getConnection(); PreparedStatement ps = conn.prepareStatement(cauSQL)) {
+        try (Connection conn = DBConnect.getConnection(); 
+             PreparedStatement ps = conn.prepareStatement(cauSQL)) {
 
             ps.setString(1, sp.getTenSP());
             ps.setInt(2, sp.getMaLoai());
@@ -150,7 +155,8 @@ public class SanPhamDAO {
     public boolean xoa(int maSP) throws SQLException {
         String cauSQL = "DELETE FROM SanPham WHERE MaSP = ?";
 
-        try (Connection conn = DBConnect.getConnection(); PreparedStatement ps = conn.prepareStatement(cauSQL)) {
+        try (Connection conn = DBConnect.getConnection(); 
+             PreparedStatement ps = conn.prepareStatement(cauSQL)) {
 
             ps.setInt(1, maSP);
             return ps.executeUpdate() > 0;
